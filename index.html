@@ -32,7 +32,15 @@
         <!-- <link href="public/stylesheets/grayscale.min.css" rel="stylesheet"> -->
 
         <style>
-
+          .project-media { background: #000; display: flex; align-items: center; justify-content: center; min-height: 16rem; }
+          .project-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+          .project-media img.contain { object-fit: contain; max-height: 22rem; padding: 1rem; }
+          .project-tags { color: #4d9cc2; font-size: 0.8rem; letter-spacing: 0.05rem; text-transform: uppercase; margin-bottom: 1rem; }
+          .project-links a { font-weight: 600; }
+          .project-divider { border-right: 1px solid rgba(255,255,255,0.1); }
+          .project-rule { border-top: 1px solid rgba(255,255,255,0.1); }
+          @media (min-width: 992px) { .projects-section .project-text.compact { padding: 3rem 2.5rem; } }
+          @media (max-width: 991px) { .project-divider { border-right: 0; } }
         </style>
     </head>
   <body id="page-top">
@@ -51,7 +59,7 @@
               <a class="nav-link js-scroll-trigger" href="#about">About Me</a>
             </li>
             <li class="nav-item">
-              <a class="nav-link js-scroll-trigger" href="#skills">Skills</a>
+              <a class="nav-link js-scroll-trigger" href="#projects">Projects</a>
             </li>
             <li class="nav-item">
               <a class="nav-link js-scroll-trigger" href="#contact">Contact</a>
@@ -73,9 +81,9 @@
         <div class="mx-auto text-center">
           <br><br><br><br><br>
           <h1 class="mx-auto my-0 text-uppercase">Eric Martin, PE</h1>
-          <h2 class="text-white-50 mx-auto mt-2 mb-5">mechanical engineer | energy modeler | programmer </h2>
+          <h2 class="text-white-50 mx-auto mt-2 mb-5">mechanical engineer &middot; thermal and energy modeling &middot; builder </h2>
           <a id="moreButton" href="#about" class="btn btn-primary js-scroll-trigger">About Me</a>
-          <a id="moreButton" href="#skills" class="btn btn-primary js-scroll-trigger">Skills</a>
+          <a id="moreButton" href="#projects" class="btn btn-primary js-scroll-trigger">Projects</a>
           <a id="moreButton" href="#contact" class="btn btn-primary js-scroll-trigger">Contact</a>
         </div>
       </div>
@@ -87,10 +95,13 @@
         <br><br>
         <div class="row">
           <div class="col-lg-8 mx-auto">
-            <h2 class="text-white mb-4">Enhancing the built environment. </h2>
-            <p class="text-white-50"> Leading practitioner of building science, creating large-scale environmental impacts in the global movement towards clean energy and sustainable design. <br /> <br />
-                Unique combination of experience in mechanical engineering, energy modeling, and software development, with the ability to leverage programming and data science to facilitate analysis and task automation. <br /> <br />
-                Comprehensive environmental consultant, with expertise in high-performance building design, green building certifications, energy codes and standards, and alternative energy systems. <br /> <br />
+            <h2 class="text-white mb-4">Building parametric modeling tools for  thermal and energy analysis.</h2>
+            <p class="text-white-50">
+              Licensed mechanical engineer with over 15 years in energy and HVAC.<br>
+              I have a background in mechanical design, energy audits, monitoring and verification (M&V), and retrocommissioning of air handlers, central plants, data centers, and industrial equipment.
+              I specialized in thermal and energy analysis of the built environment, including computational fluid dynamics (CFD) and whole-building energy modeling.
+              Today I build software and parametric tools for large-scale simulation, and develop workflows and modeling templates for geothermal and district energy networks.
+              I've run millions of EnergyPlus simulations to evaluate code proposals and energy credits for codes and standards, including ASHRAE 90.1, IECC, state and regional energy codes.
               <br><br><br><br><br><br>
             </p>
           </div>
@@ -98,106 +109,151 @@
       </div>
     </section>
 
-    <!-- Skills Section -->
+    <!-- Projects Section -->
     <section class="projects-section bg-light">
-      <div id = "skills" class="container">
+      <div id="projects" class="container">
         <div class="container">
-          <h2 class="text-black mb-4 text-center">Skills</h2>
+          <h2 class="text-black mb-2 text-center">Projects</h2>
         </div>
         <div class="bg-black">   <!-- this div hides the weird white spaces between some projects in mobile -->
 
-        <!-- Energy Modeling-->
-        <div class="row justify-content-center no-gutters mb-5 mb-lg-0">
-          <div class="col-lg-6 bg-black">
-            <img style="width:100%; height:100%; object-fit:fill;" src="public/img/energy_model.jpg" alt="Energy Model">
+        <!-- Data Center Cooling Sizer
+             TODO: uncomment once the repo (Task 1) is public; fill in the links and add a screenshot/GIF.
+        <div class="row justify-content-center no-gutters">
+          <div class="col-lg-6 project-media">
+            <img src="blog/05/img/[screenshot].gif" alt="Data center cooling sizer output" loading="lazy">
           </div>
           <div class="col-lg-6">
-            <div class="bg-black text-center h-100 project">
+            <div class="bg-black h-100 project">
               <div class="d-flex h-100">
-                <div class="project-text w-100 my-auto text-center text-lg-left">
-                  <h4 class="text-white">Energy Modeling</h4>
-                  <p class="mb-0 text-white-50">Comprehensive building energy modeling, from preliminary design optimization to detailed performance modeling and code compliance. Specializing in large-scale, parametric energy modeling, to facilitate micro- and macro-scale analyses. Expertise in the EnergyPlus simulation engine, open-source software, and scripting.</p>
-                  <p class="mb-0 text-white-50" style="font-size:12px;"> <br>image: <span> <a href="https://www.kw-engineering.com/best-practices-successful-building-energy-modeling-energyplus/">kW engineering</a></span>
-                  </div>
+                <div class="project-text w-100 my-auto text-left">
+                  <h4 class="text-white">Parametric Data Center Cooling Sizer</h4>
+                  <p class="project-tags">Python &middot; EnergyPlus &middot; built with Claude Code</p>
+                  <p class="mb-3 text-white-50">Rack count and kW/rack in; a sized cooling system out. Splits IT heat between direct-to-chip liquid and air, sizes CDUs and secondary-loop piping (Q = m&#775;&middot;c<sub>p</sub>&middot;&Delta;T), sizes chillers and dry coolers, counts economizer hours, and estimates annual PUE from an EnergyPlus run with <code>ElectricEquipment:ITE:AirCooled</code>.</p>
+                  <p class="mb-0 project-links"><a href="blog/05/[post].html">Blog post</a> | <a href="https://github.com/ericmartinpe/[repo]">GitHub</a></p>
                 </div>
               </div>
             </div>
-            </div>
+          </div>
+        </div>
+        -->
 
-          <!-- Sustainable Design -->
-          <div class="row justify-content-center no-gutters">
-            <div class="col-lg-6 bg-black">
-              <img style="width:100%; height:100%; object-fit:fill;" src="public/img/sonoma.jpg" alt="sustainable-design">
-            </div>
-            <div class="col-lg-6 order-lg-first">
-              <div class="bg-black text-center h-100 project">
-                <div class="d-flex h-100">
-                  <div class="project-text w-100 my-auto text-center text-lg-left">
-                    <h4 class="text-white">Sustainable Design</h4>
-                    <p class="mb-0 text-left text-white-50">Sustainable design consulting, with extensive knowledge and experience in LEED, Living Building Challenge, Passivhaus, earthships, biophilic designs, plant system integration, alternative energy systems, and cutting edge building technologies.</p>
-                    <p class="mb-0 text-white-50" style="font-size:12px;"> <br>image: <span> <a href="https://www.xlconstruction.com/wp-content/uploads/180310-21-1-929x550.jpg">XL Construction</a></span>
+        <h3 class="text-white text-center py-4 mb-0">Professional Projects</h3>
 
-                  </div>
-                  </div>
+        <!-- EnergyPlus MCP Server -->
+        <div class="row no-gutters">
+          <div class="col-lg-6">
+            <div class="bg-black h-100 project">
+              <div class="d-flex h-100">
+                <div class="project-text w-100 my-auto text-left">
+                  <h4 class="text-white">EnergyPlus MCP Server</h4>
+                  <p class="project-tags">Python &middot; Model Context Protocol</p>
+                  <p class="mb-3 text-white-50">A Model Context Protocol server that lets AI agents inspect, modify, and run EnergyPlus models: envelopes, loads, HVAC loops, and simulation outputs. I forked LBNL's EnergyPlus-MCP server and rewrote every tool to work directly on epJSON using only the Python standard library. This not only removed the third-party parsing dependency (eppy), but also increased speed and improved reliability. Originally a personal/side project, this evolved into PNNL's internal EnergyPlus MCP server, supported by DOE funding.</p>
+                  <p class="mb-0 project-links"><a href="blog/03/03energyplus-mcp-epjson.html">Blog post</a> | <a href="https://github.com/ericmartinpe/EnergyPlus-MCP-epjson">GitHub</a></p>
                 </div>
               </div>
             </div>
+          </div>
+          <div class="col-lg-6 project-media">
+            <img src="blog/03/img/ext-walls.gif" alt="AI agent editing exterior walls in an EnergyPlus model through the MCP server" loading="lazy">
+          </div>
+        </div>
 
-        <!-- LEED Certification-->
-        <div class="row justify-content-center no-gutters mb-5 mb-lg-0">
-          <div class="col-lg-6 bg-black">
-            <img style="width:100%; height:100%; object-fit:fill;" src="public/img/leed.jpg" alt="LEED">
+        <!-- Projects  -->
+        <div class="row no-gutters">
+          <div class="col-lg-6 project-media flex-column">
+            <a href="https://www.nyserda.ny.gov/All-Programs/Higher-Education-Playbook/Decarbonization-Strategies/Electrification/District-Energy-Strategies" target="_blank" rel="noopener">
+              <img class="contain" src="public/img/ten.png" alt="Diagram of a campus thermal energy network: a central energy center with heat pumps and thermal storage tanks feeds a hot water loop serving a dormitory, laboratory, academic building, and student union" loading="lazy">
+            </a>
+            <p class="mb-0 px-3 pb-3 text-center project-links"> <a href="https://www.nyserda.ny.gov/All-Programs/Higher-Education-Playbook/Decarbonization-Strategies/Electrification/District-Energy-Strategies" target="_blank" rel="noopener">NYSERDA</a></p>
           </div>
           <div class="col-lg-6">
-            <div class="bg-black text-center h-100 project">
-              <div class="d-flex h-100">
-                <div class="project-text w-100 my-auto text-center text-lg-left">
-                  <h4 class="text-white">LEED Certification</h4>
-                  <p class="mb-0 text-white-50">Leadership in Energy and Environmental Design (LEED) green building certification project management and credit support. Specializing in energy modeling with compliance to ASHRAE 90.1 Appendix G Performance Rating Method. LEED Accredited Professional (Building Design + Construction).</p>
-                  <p class="mb-0 text-white-50" style="font-size:12px;"> <br>image: <span> <a href="https://southern-energy.com/wp-content/uploads/NovelSouthCapitol-LEED-Cover-1024x551.jpg">Southern Energy</a></span>
-                  </div>
-                </div>
+            <div class="bg-black h-100 project">
+              <div class="project-text w-100 my-auto text-left">
+                <h4 class="text-white">Campus Thermal Energy Network</h4>
+                <p class="project-tags">Heat Recovery &middot; thermal storage &middot; parametric optimization &middot; Python + Jinja + EnergyPlus</p>
+                <p class="mb-0 text-white-50">For a regional utility, I designed and simulated a thermal energy network connecting five customers to a central plant with heat recovery and thermal storage. I optimized the storage volume and charging schedule parametrically to cut peak loads under a time-of-use rate schedule.</p>              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row no-gutters">
+          <div class="col-lg-6">
+            <div class="bg-black h-100 project">
+              <div class="project-text w-100 my-auto text-left">
+                <h4 class="text-white">Ground Heat Exchanger Design Workflow</h4>
+                <p class="project-tags">Python &middot; GHEDesigner</p>
+                <p class="mb-0 text-white-50">An automated workflow that designs and characterizes ground heat exchangers (borefield layout and sizing) from building loads, for single buildings and district thermal networks.</p>
               </div>
             </div>
-            </div>
-
-          <!-- Code Compliance -->
-          <div class="row justify-content-center no-gutters">
-            <div class="col-lg-6 bg-black">
-              <img style="width:100%; height:100%; object-fit:fill; border-style: solid; border-color: rgba(13, 103, 137, 0.9);" src="public/img/energy-codes.jpg" alt="code-compliance">
-            </div>
-            <div class="col-lg-6 order-lg-first">
-              <div class="bg-black text-center h-100 project">
-                <div class="d-flex h-100">
-                  <div class="project-text w-100 my-auto text-center text-lg-left">
-                    <h4 class="text-white">Code Compliance</h4>
-                    <p class="mb-0 text-left text-white-50">Expertise in state and federal building codes, appliance standards, and product ratings. Specializing in performance-based compliance with the California Building Energy Code Compliance (CBECC) software platforms (Residential and Non-Residential), ASHRAE Standards, and the International Energy Conservation Code (IECC).</p>
-                    <p class="mb-0 text-white-50" style="font-size:12px;"> <br>image: <span> <a href="https://www.builderonline.com/building/code/the-future-of-energy-codes_o">Builder Online</a></span>
-
-                  </div>
-                  </div>
-                </div>
+          </div>
+          <div class="col-lg-6 project-media flex-column">
+            <img class="contain" src="public/img/ghe.png" alt="Workflow diagram for automated ground heat exchanger (GHE) design: user inputs and a building simulation model are converted to a GSHP system, run through EnergyPlus to get GHE loads, auto-sized, and reported in a results database" loading="lazy">
+            <p class="mb-0 px-3 pb-3 text-center project-links"><a href="https://openresearch.okstate.edu/server/api/core/bitstreams/c023eb15-f49a-4b41-8b23-142b43dc8a74/content" target="_blank" rel="noopener">GSHP Screening Tool, ORNL</a></p>
+          </div>
+        </div>
+        <div class="row no-gutters">
+          <div class="col-lg-6">
+            <div class="bg-black h-100 project project-divider project-rule">
+              <div class="project-text compact w-100 text-left">
+                <h4 class="text-white">Prototype Model Infrastructure</h4>
+                <p class="project-tags">Python &middot; Jinja &middot; EnergyPlus </p>
+                <p class="text-white-50">I led the overhaul of PNNL's legacy prototype building energy modeling infrastructure, which generates the EnergyPlus prototype models behind national, state, and regional energy codes. Monolithic Perl templates were replaced by generic Python/Jinja components in epJSON. Code parameter logic was replaced with readable YAML rules, one file per code edition, with subsequent codes inheriting the previous code, showing only what changed.</p>
               </div>
             </div>
-
-        <!-- Data Analytics -->
-        <div class="row justify-content-center no-gutters mb-5 mb-lg-0">
-          <div class="col-lg-6 bg-black">
-            <img style="width:100%; height:100%; object-fit:fill;" src="public/img/data.jpg" alt="data">
           </div>
           <div class="col-lg-6">
-            <div class="bg-black text-center h-100 project">
+            <div class="bg-black h-100 project project-rule">
+              <div class="project-text compact w-100 text-left">
+                <h4 class="text-white">PRISMM</h4>
+                <p class="project-tags">Python &middot; EnergyPlus </p>
+                <p class="mb-0 text-white-50">PRototype Infrastructure for Simulating Model Measures: a Python engine that applies parametric efficiency measures to EnergyPlus prototype building models across building types and climate zones. Results from millions of parametric runs inform ASHRAE 90.1, IECC, and Building Performance Standards.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="text-white text-center py-4 mb-0">Personal Projects</h3>
+
+        <!-- jEuclid -->
+        <div class="row justify-content-center no-gutters">
+          <div class="col-lg-6 project-media">
+            <img class="contain" src="public/img/euclid-screenshot.png" alt="jEuclid geometry editor in SketchUp" loading="lazy">
+          </div>
+          <div class="col-lg-6 order-lg-first">
+            <div class="bg-black h-100 project">
               <div class="d-flex h-100">
-                <div class="project-text w-100 my-auto text-center text-lg-left">
-                  <h4 class="text-white">Data Analytics</h4>
-                  <p class="mb-0 text-white-50">Leveraging data science and statistical models to derive meaning, reveal trends, and draw conclusions through parsing raw data. Utilizing Excel VBA and Python data analysis libraries to manipulate and visualize complex datasets.</p>
-                  <p class="mb-0 text-white-50" style="font-size:12px;"> <br>image: <span> <a href="https://flextrade.com/wp-content/uploads/2019/09/Fotolia_257957753_Subscription_Monthly_M.jpg">Flextrade</a></span>
-                  </div>
+                <div class="project-text w-100 my-auto text-left">
+                  <h4 class="text-white">jEuclid</h4>
+                  <p class="project-tags">Ruby &middot; SketchUp Extention</p>
+                  <p class="mb-3 text-white-50">The first free epJSON geometry editor. I refactored Big Ladder's Euclid SketchUp extension to be epJSON-native (supports IDF and epJSON), and restored daylighting control functions.</p>
+                  <p class="mb-0 project-links"><a href="blog/04/04jEuclid.html">Blog post</a> | <a href="https://github.com/ericmartinpe/jEuclid">GitHub</a></p>
                 </div>
               </div>
             </div>
-            </div>
+          </div>
+        </div>
 
+        <!-- Tiny House
+             TODO: concrete details would help here: year, size, HVAC equipment, how you sized it. -->
+        <div class="row justify-content-center no-gutters">
+          <div class="col-lg-6 project-media">
+            <img style="object-position: left center;" src="public/img/tiny.PNG" alt="Tiny house on wheels built by Eric Martin" loading="lazy">
+          </div>
+          <div class="col-lg-6">
+            <div class="bg-black h-100 project">
+              <div class="d-flex h-100">
+                <div class="project-text w-100 my-auto text-left">
+                  <h4 class="text-white">Tiny House on Wheels</h4>
+                  <p class="project-tags"> carpentry &middot; plumbing &middot; electrical &middot; HVAC</p>
+                  <p class="mb-0 text-white-50">I designed and built a tiny house on a custom 28 x 10 trailer. I designed the framing plan in SketchUp and I did every trade: carpentry, plumbing, electrical, and HVAC. Working weekends only, I completed the build over 3 years.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+      </div>
     </section>
 
     <!-- Contact Section -->
@@ -274,7 +330,7 @@
     <!-- Footer -->
     <footer class="bg-black small text-center text-white-50">
       <div class="container">
-        &copy; 2024 Eric Martin<br>
+        &copy; 2026 Eric Martin<br>
       </div>
       <p style="text-align:center;">image: <a href="https://www.reddit.com/r/interestingasfuck/comments/2zn9uh/greenlands_elephant_foot_glacier/">mike_pants</a></p>
       <p style="text-align:center;">source code: <a href="https://github.com/ericmartinpe/ericmartinpe.github.io">ericmartinpe.github.io</a></p>
