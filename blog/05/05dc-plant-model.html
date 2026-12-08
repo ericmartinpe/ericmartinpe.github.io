@@ -56,25 +56,22 @@
                         <!-- Post header-->
                         <header class="mb-4">
                         <!-- Post title-->
-                        <h1 class="fw-bolder mb-1">Sizing data center cooling with Python and EnergyPlus</h1>
+                        <h1 class="fw-bolder mb-1">Data Center Cooling: Parametric Simulations with EnergyPlus and Shape Maker</h1>
                             <!-- Post meta content-->
                             <div class="text-muted fst-italic mb-2">December, 2026</div>
                         </header>
                         <!-- Post content-->
                         <section class="fs-5 mb-4">
-
-                            <h2>Why a data center?</h2>
-
                             <p>
-                                I've spent my career modeling buildings: offices, schools, hospitals, the prototype models behind the energy codes.
-                                Data centers are a different animal. The load is almost all IT equipment, it runs around the clock, and as rack densities climb,
-                                more of that heat is pulled off the chips by liquid cold plates instead of being blown into the room.
+                                Data centers are becoming an increasingly important segment of U.S. energy consumption, accounting for approximately 2% of our nation's electricity, and growing by the day<sup><a href="#fn1" id="ref1">[1]</a></sup>.
+                                Most of that consumption is IT equipment and the cooling systems that reject their heat. As rack densities climb,
+                                more of that heat is pulled off the chips by liquid cold plates instead of being blown into the room by CRAC/CRAH units.
                                 That changes the cooling plant: liquid heat can be rejected at a much warmer water temperature than air heat, which means more hours when a dry cooler can do the job without a chiller.
                             </p>
                             <p>
-                                I wanted to understand that trade-off with real numbers, so I built a small tool:
-                                <a href="https://github.com/ericmartinpe/datacenter_cooling_sizer">datacenter_cooling_sizer</a>.
-                                It is a screening tool, not a design tool, but every equation in it has a hand-checked test, and the annual results come from EnergyPlus.
+                                I wanted a better way to understand that trade-off, so I built a small tool:
+                                <a href="https://github.com/ericmartinpe/dc-plant-model">Data Center Plant Modeling</a> (dc-plant-model).
+                                It is a screening tool that uses EnergyPlus to simulate annual IT and cooling equipment in data centers, and it uses .
                             </p>
 
                             <h2>What it does</h2>
@@ -91,10 +88,10 @@
                                 <li>Whether a dry cooler alone can meet each water temperature at design, and how many hours a year it can</li>
                             </ul>
                             <p>
-                                Add <code>--energyplus</code> and it also writes an EnergyPlus 25.2 model, runs a full year, and reports a cooling-only PUE<sup><a href="#fn1" id="ref1">[1]</a></sup>.
+                                Add <code>--energyplus</code> and it also writes an EnergyPlus 25.2 model, runs a full year, and reports a cooling-only PUE<sup><a href="#fn2" id="ref2">[2]</a></sup>.
                                 Optional inputs add an hourly IT load profile, UPS and distribution losses, and variable-speed fans and pumps.
                             </p>
-<pre><code>python -m sizer inputs/example.yaml --energyplus</code></pre>
+<pre><code>python -m dcplant inputs/example.yaml --energyplus</code></pre>
 
                             <h2>The EnergyPlus model</h2>
 
@@ -114,39 +111,6 @@
                                 The heat exchanger rejects to its own condenser loop with a dry cooler (<code>FluidCooler:SingleSpeed</code>).
                                 Each plant's heat load is a <code>LoadProfile:Plant</code> driven by an hourly <code>Schedule:File</code>, with CRAH fan, CDU pump, and electrical loss heat added to the plant it ends up in.
                             </p>
-
-                            <h2>What I learned getting it to run</h2>
-
-                            <p>
-                                A plant-only model with no zones and a constant load turned out to be a good stress test. A few things that bit me:
-                            </p>
-                            <ul>
-                                <li>
-                                    <b>Cooling loads in <code>LoadProfile:Plant</code> are negative.</b>
-                                    With a positive value the plant happily cooled the loop to &minus;25 &deg;C.
-                                </li>
-                                <li>
-                                    <b><code>CoolingDifferentialOnOff</code> didn't converge here.</b>
-                                    That control turns the economizer on based on a condenser water temperature that itself changes when the economizer turns on.
-                                    Near the switch point the plant iteration oscillated and the liquid plant stalled at zero flow.
-                                    I replaced it with an hourly outdoor-air lockout schedule computed from the EPW, which is closer to what a BMS would do anyway.
-                                </li>
-                                <li>
-                                    <b>Sizing the chiller at the 0.4% design condition wasn't enough.</b>
-                                    With a 100% load every hour of the year, the hours hotter than design are real hours, and an undersized chiller let the loop temperature run away.
-                                    The chiller is now sized at the hotter of the design dry-bulb and the hottest hour in the weather file.
-                                </li>
-                                <li>
-                                    <b>Don't trust a single "unmet" output.</b>
-                                    EnergyPlus's plant unmet-demand variable read zero during that runaway, so the tool counts hours where the supply temperature is more than 0.5 K above setpoint instead.
-                                </li>
-                                <li>
-                                    <b>Run parallel simulations in their own folders.</b>
-                                    My first batch of 106 runs had 102 fail with a severe error about removing <code>readvars.audit</code>.
-                                    ReadVarsESO writes that file to the working directory, so runs launched from the same folder collided.
-                                    Starting each EnergyPlus process in its own output folder fixed it.
-                                </li>
-                            </ul>
 
                             <h2>Results</h2>
 
@@ -318,17 +282,29 @@
                                 <li>Motor and drive efficiency are held constant at low speed, which is a little optimistic. There is no room air model, so rack inlet conditions are not checked.</li>
                                 <li>It's a screening tool: it does not replace a load calculation, manufacturer selections, or a stamped design.</li>
                             </ul>
+                            
+                            <h2>Lessons learned</h2>
 
-                            <h2>Built with Claude Code</h2>
                             <p>
-                                I built this with <a href="https://claude.com/claude-code">Claude Code</a>.
-                                I set the ground rules up front: no invented numbers (every value is an input, a cited source, or a simulation result), a hand-checked test for every equation, and documented reasons for every modeling choice.
-                                The debugging stories above came out of that process, and the README and code comments record the modeling choice each one forced.
+                                A plant-only model with a constant load turned out to be a good initial stress test. A few things that bit me:
                             </p>
+                            <ul>
+                                <li>
+                                    <b><code>CoolingDifferentialOnOff</code> didn't converge.</b>
+                                    This control method turns the economizer on based on a condenser water temperature that itself changes when the economizer turns on.
+                                    Near the switch point the plant iteration oscillated and the liquid plant stalled at zero flow.
+                                    I replaced it with an hourly outdoor-air lockout schedule computed from the EPW, which is closer to what a BMS would do anyway.
+                                </li>
+                                <li>
+                                    <b>Sizing the chiller at the 0.4% design condition wasn't enough.</b>
+                                    With a 100% load every hour of the year, the hours hotter than design are real hours, and an undersized chiller let the loop temperature run away.
+                                    The chiller is now sized at the hotter of the design dry-bulb and the hottest hour in the weather file.
+                                </li>
+                            </ul>
 
                             <h2>Try it</h2>
                             <p>
-                                The code, the example inputs, the sweep and MLC scripts, and the full method are on <a href="https://github.com/ericmartinpe/datacenter_cooling_sizer">GitHub</a>.
+                                The code, the example inputs, the sweep and MLC scripts, and the full method are on <a href="https://github.com/ericmartinpe/dc-plant-model">GitHub</a>.
                                 You'll need Python 3.10+ and, for the annual run, EnergyPlus 25.2. Let me know what you think!
                             </p>
 
@@ -336,8 +312,12 @@
                             <hr class="my-4">
                             <div class="footnotes">
                                 <p id="fn1" class="text-muted" style="font-size: 0.9em;">
-                                    <sup>1</sup>Cooling-only PUE = (IT energy + cooling energy) / IT energy. Cooling energy includes chillers, dry-cooler fans, plant pumps, CRAH fans, and CDU pumps.
-                                    It leaves out UPS and distribution losses (which the tool can add as an option), lighting, and other facility loads, so a full-facility PUE would be higher. <a href="#ref1">↩</a>
+                                    <sup>1</sup>U.S. Department of Energy, "Data Centers and Servers," last updated March 5, 2026.
+                                    <a href="https://www.energy.gov/cmei/buildings/data-centers-and-servers">https://www.energy.gov/cmei/buildings/data-centers-and-servers</a> <a href="#ref1">↩</a>
+                                </p>
+                                <p id="fn2" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>2</sup>Cooling-only PUE = (IT energy + cooling energy) / IT energy. Cooling energy includes chillers, dry-cooler fans, plant pumps, CRAH fans, and CDU pumps.
+                                    It leaves out UPS and distribution losses (which the tool can add as an option), lighting, and other facility loads, so a full-facility PUE would be higher. <a href="#ref2">↩</a>
                                 </p>
                             </div>
                         </section>
