@@ -117,11 +117,10 @@
         </div>
         <div class="bg-black">   <!-- this div hides the weird white spaces between some projects in mobile -->
 
-        <!-- Data Center Cooling Sizer
-             TODO: uncomment once the repo (Task 1) is public; fill in the links and add a screenshot/GIF.
+        <!-- Data Center Cooling Sizer -->
         <div class="row justify-content-center no-gutters">
           <div class="col-lg-6 project-media">
-            <img src="blog/05/img/[screenshot].gif" alt="Data center cooling sizer output" loading="lazy">
+            <img class="contain" src="blog/05/img/pue_by_climate.svg" alt="Bar chart of cooling-only PUE by climate: Seattle 1.064 with 70% liquid capture vs. 1.161 air only; Buffalo 1.071 vs. 1.184; Phoenix 1.179 vs. 1.340" loading="lazy">
           </div>
           <div class="col-lg-6">
             <div class="bg-black h-100 project">
@@ -129,14 +128,13 @@
                 <div class="project-text w-100 my-auto text-left">
                   <h4 class="text-white">Parametric Data Center Cooling Sizer</h4>
                   <p class="project-tags">Python &middot; EnergyPlus &middot; built with Claude Code</p>
-                  <p class="mb-3 text-white-50">Rack count and kW/rack in; a sized cooling system out. Splits IT heat between direct-to-chip liquid and air, sizes CDUs and secondary-loop piping (Q = m&#775;&middot;c<sub>p</sub>&middot;&Delta;T), sizes chillers and dry coolers, counts economizer hours, and estimates annual PUE from an EnergyPlus run with <code>ElectricEquipment:ITE:AirCooled</code>.</p>
-                  <p class="mb-0 project-links"><a href="blog/05/[post].html">Blog post</a> | <a href="https://github.com/ericmartinpe/[repo]">GitHub</a></p>
+                  <p class="mb-3 text-white-50">Rack count and kW/rack in; a sized cooling system out. Splits IT heat between direct-to-chip liquid and air, sizes CDUs and the liquid header (Q = m&#775;&middot;c<sub>p</sub>&middot;&Delta;T), checks dry-cooler heat rejection against the ASHRAE design dry-bulb, and counts economizer hours from an EPW file. An EnergyPlus plant model, built in Python as epJSON, simulates a year of chillers, dry coolers and pumps, reports a cooling-only PUE, and screens the design against the ASHRAE 90.4 mechanical load component.</p>
+                  <p class="mb-0 project-links"><a href="blog/05/05cooling-sizer.html">Blog post</a> | <a href="https://github.com/ericmartinpe/datacenter_cooling_sizer">GitHub</a></p>
                 </div>
               </div>
             </div>
           </div>
         </div>
-        -->
 
         <h3 class="text-white text-center py-4 mb-0">Professional Projects</h3>
 
