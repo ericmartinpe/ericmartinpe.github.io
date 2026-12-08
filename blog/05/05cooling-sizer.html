@@ -189,12 +189,53 @@
 
                             <p>
                                 Data centers don't run at 100% all year, so the tool can take an hourly IT load profile.
-                                To generate profiles I used LBNL's <a href="https://github.com/LBNL-DataCenter-CoE/shape_maker">shape_maker</a>, which produces synthetic year-long IT load shapes:
-                                flat, or with business-hours or customer-facing daily peaks, at a chosen base load.
-                                The same profile drives the IT power and the plant loads hour by hour.
+                                Measured hourly IT loads are hard to come by, so I generated synthetic ones with
+                                <a href="https://github.com/LBNL-DataCenter-CoE/shape_maker">shape_maker</a>, an open-source tool from Lawrence Berkeley National Laboratory's Center of Expertise for Energy Efficiency in Data Centers.
+                                It builds a year of IT load, as a fraction of design, from a few knobs:
+                            </p>
+                            <ul>
+                                <li>
+                                    <b>A target average load, <code>l0</code>.</b> shape_maker lowers the overnight base load so that the daily peaks bring the annual average back up to about <code>l0</code>.
+                                    It lands a little high for the peaky shapes: at <code>l0</code> = 0.6, the flat profile averages 0.600 and the business high diurnal one 0.631.
+                                </li>
+                                <li>
+                                    <b>A daily shape.</b> Flat; <em>business</em>, with a weekday peak from 8 am to 5 pm and flat weekends and holidays; or <em>customer</em>, with a peak from 4 to 9 pm every day.
+                                    The peak is 1.1 &times; <code>l0</code>, or 1.35 &times; <code>l0</code> for the "high" versions, so in the business high diurnal profile the working-day peak is about 40% above the overnight base.
+                                    Each day's peak varies by &plusmn;5%, and it ramps up and down over an hour.
+                                </li>
+                                <li>
+                                    <b>Noise.</b> Random variation every 15 minutes, with each day's amplitude drawn between 3% and 7% of the base load (low noise) or 12% and 18% (high noise).
+                                    The 15-minute values are averaged to hours, which is what EnergyPlus reads.
+                                </li>
+                                <li>
+                                    <b>A random seed,</b> so a profile can be regenerated exactly.
+                                    One gotcha: shape_maker wants a NumPy <code>RandomState</code>, not an integer. Passing <code>42</code> fails with <code>'int' object has no attribute 'choice'</code>.
+                                </li>
+                            </ul>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/profile_week.svg" alt="Six small line charts of hourly IT load for the week of January 6, 2025, at l0 0.6. Flat stays near 0.6. Business diurnal and business high diurnal rise on weekdays from 8 am to 5 pm, to about 0.66 and 0.81, and stay flat on the weekend. Customer diurnal and customer high diurnal rise every evening from 4 to 9 pm. The high-noise business profile has the same weekday peaks with much more hour-to-hour scatter.">
+                                <figcaption class="figure-caption">One week of each daily shape, plus the business high diurnal shape with high noise.</figcaption>
+                            </figure>
+
+                            <p>
+                                Over a full year the pattern is easy to see.
+                                The profile I used for the single part-load example is business high diurnal at <code>l0</code> = 0.6.
+                                Its hourly load runs from 0.54 to 0.87 of design and averages 0.631.
+                            </p>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/profile_year.svg" alt="Heatmap of hourly IT load over 2025, day of year across and hour of day down. A dark band from about 8 am to 5 pm repeats five days in every seven, with light gaps for weekends and holidays. Night hours stay light all year.">
+                                <figcaption class="figure-caption">Every hour of the example profile. The dark band is weekday working hours; the gaps are weekends and holidays.</figcaption>
+                            </figure>
+
+                            <p>
+                                In the Seattle 70% liquid case, that profile cut chiller energy by 41% (440 to 259 MWh) for a 37% drop in IT energy,
+                                but cooling-only PUE <em>rose</em> from 1.064 to 1.082.
+                                To see whether that holds in general, I ran a sweep.
                             </p>
                             <p>
-                                I ran 106 profiles: five daily shapes at three base loads for each of the six cases, plus checks on noise level and random seed.
+                                I ran 106 profiles: five daily shapes at three target averages (<code>l0</code> = 0.4, 0.6, and 0.8) for each of the six cases, plus checks on noise level and random seed.
                                 In these runs the fans and pumps run at constant flow.
                             </p>
 
