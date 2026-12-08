@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="A Python tool that sizes liquid and air cooling for a data center, simulates a year of the cooling plant in EnergyPlus, and screens it against the ASHRAE 90.4 mechanical load component." />
+        <meta name="author" content="Eric Martin" />
+        <title>Blog Post </title>
+        <!-- Favicon-->
+        <link rel="shortcut icon" href="../../public/img/cbecc.ico" type="image/x-icon">
+        <link rel="icon" href="../../public/img/cbecc.ico" type="image/x-icon">
+
+
+        <!-- Core theme CSS (includes Bootstrap)-->
+        <link href="../css/styles.css" rel="stylesheet" />
+        <!-- Syntax highlighting only -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+        <style>
+            pre {
+                background-color: #f6f8fa;
+                padding: 16px;
+                border-radius: 6px;
+                overflow: auto;
+            }
+            pre code {
+                background-color: transparent;
+            }
+            .results td, .results th {
+                text-align: right;
+            }
+            .results td:first-child, .results th:first-child {
+                text-align: left;
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Responsive navbar-->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
+                <a class="navbar-brand" href="../../index.html">ericmartinpe.com</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../../index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="../blog_home.html">Blog</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- Page content-->
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Post content-->
+                    <article>
+                        <!-- Post header-->
+                        <header class="mb-4">
+                        <!-- Post title-->
+                        <h1 class="fw-bolder mb-1">Sizing data center cooling with Python and EnergyPlus</h1>
+                            <!-- Post meta content-->
+                            <div class="text-muted fst-italic mb-2">December, 2026</div>
+                        </header>
+                        <!-- Post content-->
+                        <section class="fs-5 mb-4">
+
+                            <h2>Why a data center?</h2>
+
+                            <p>
+                                I've spent my career modeling buildings: offices, schools, hospitals, the prototype models behind the energy codes.
+                                Data centers are a different animal. The load is almost all IT equipment, it runs around the clock, and as rack densities climb,
+                                more of that heat is pulled off the chips by liquid cold plates instead of being blown into the room.
+                                That changes the cooling plant: liquid heat can be rejected at a much warmer water temperature than air heat, which means more hours when a dry cooler can do the job without a chiller.
+                            </p>
+                            <p>
+                                I wanted to understand that trade-off with real numbers, so I built a small tool:
+                                <a href="https://github.com/ericmartinpe/datacenter_cooling_sizer">datacenter_cooling_sizer</a>.
+                                It is a screening tool, not a design tool, but every equation in it has a hand-checked test, and the annual results come from EnergyPlus.
+                            </p>
+
+                            <h2>What it does</h2>
+
+                            <p>
+                                You give it a short YAML file: rack count, kW per rack, the fraction of heat captured by liquid, a few water temperatures, and an EPW weather file. It reports:
+                            </p>
+                            <ul>
+                                <li>The heat split between the liquid loop and the room air</li>
+                                <li>Water and air flows (Q = m&#775;&middot;c<sub>p</sub>&middot;&Delta;T)</li>
+                                <li>CDU (coolant distribution unit) count, with one spare</li>
+                                <li>Liquid header pipe size and pressure drop (Schedule 40, Darcy-Weisbach)</li>
+                                <li>The ASHRAE 0.4% design dry-bulb, read from the EPW header</li>
+                                <li>Whether a dry cooler alone can meet each water temperature at design, and how many hours a year it can</li>
+                            </ul>
+                            <p>
+                                Add <code>--energyplus</code> and it also writes an EnergyPlus 25.2 model, runs a full year, and reports a cooling-only PUE<sup><a href="#fn1" id="ref1">[1]</a></sup>.
+                                Optional inputs add an hourly IT load profile, UPS and distribution losses, and variable-speed fans and pumps.
+                            </p>
+<pre><code>python -m sizer inputs/example.yaml --energyplus</code></pre>
+
+                            <h2>The EnergyPlus model</h2>
+
+                            <p>
+                                Longtime readers won't be surprised: the model is <a href="../00/00scripting_eplus.html#epjson">epJSON</a>, built object by object in Python. No templates, no IDF.
+                                That keeps the model small and lets the tests inspect it like any other Python dictionary.
+                            </p>
+                            <p>
+                                It is a plant-only model; there are no thermal zones. Each heat stream gets its own plant:
+                            </p>
+                            <ul>
+                                <li><b>Liquid plant</b> at the facility water supply temperature (32 &deg;C in the examples), serving the CDUs.</li>
+                                <li><b>Air plant</b> at the CRAH chilled-water temperature (18 &deg;C), serving the room air.</li>
+                            </ul>
+                            <p>
+                                Each plant has a pump, a water-side economizer heat exchanger, and an air-cooled chiller that trims whatever the economizer can't reach.
+                                The heat exchanger rejects to its own condenser loop with a dry cooler (<code>FluidCooler:SingleSpeed</code>).
+                                Each plant's heat load is a <code>LoadProfile:Plant</code> driven by an hourly <code>Schedule:File</code>, with CRAH fan, CDU pump, and electrical loss heat added to the plant it ends up in.
+                            </p>
+
+                            <h2>What I learned getting it to run</h2>
+
+                            <p>
+                                A plant-only model with no zones and a constant load turned out to be a good stress test. A few things that bit me:
+                            </p>
+                            <ul>
+                                <li>
+                                    <b>Cooling loads in <code>LoadProfile:Plant</code> are negative.</b>
+                                    With a positive value the plant happily cooled the loop to &minus;25 &deg;C.
+                                </li>
+                                <li>
+                                    <b><code>CoolingDifferentialOnOff</code> didn't converge here.</b>
+                                    That control turns the economizer on based on a condenser water temperature that itself changes when the economizer turns on.
+                                    Near the switch point the plant iteration oscillated and the liquid plant stalled at zero flow.
+                                    I replaced it with an hourly outdoor-air lockout schedule computed from the EPW, which is closer to what a BMS would do anyway.
+                                </li>
+                                <li>
+                                    <b>Sizing the chiller at the 0.4% design condition wasn't enough.</b>
+                                    With a 100% load every hour of the year, the hours hotter than design are real hours, and an undersized chiller let the loop temperature run away.
+                                    The chiller is now sized at the hotter of the design dry-bulb and the hottest hour in the weather file.
+                                </li>
+                                <li>
+                                    <b>Don't trust a single "unmet" output.</b>
+                                    EnergyPlus's plant unmet-demand variable read zero during that runaway, so the tool counts hours where the supply temperature is more than 0.5 K above setpoint instead.
+                                </li>
+                                <li>
+                                    <b>Run parallel simulations in their own folders.</b>
+                                    My first batch of 106 runs had 102 fail with a severe error about removing <code>readvars.audit</code>.
+                                    ReadVarsESO writes that file to the working directory, so runs launched from the same folder collided.
+                                    Starting each EnergyPlus process in its own output folder fixed it.
+                                </li>
+                            </ul>
+
+                            <h2>Results</h2>
+
+                            <p>
+                                Six cases: 40 racks at 50 kW (2 MW IT) running flat out all year, in Seattle, Buffalo, and Phoenix, each with 70% liquid capture and with air cooling only.
+                            </p>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/pue_by_climate.svg" alt="Bar chart of cooling-only PUE. Seattle: 1.064 with 70% liquid capture, 1.161 air only. Buffalo: 1.071 and 1.184. Phoenix: 1.179 and 1.340.">
+                            </figure>
+
+                            <div class="table-responsive">
+                            <table class="table table-sm results fs-6">
+                                <thead>
+                                    <tr><th>Case</th><th>PUE (cooling only)</th><th>Chillers (MWh)</th><th>Liquid economizer-only (h)</th><th>Air economizer-only (h)</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Seattle, 70% liquid</td><td>1.064</td><td>440</td><td>8,607</td><td>4,334</td></tr>
+                                    <tr><td>Seattle, air only</td><td>1.161</td><td>1,432</td><td>&ndash;</td><td>4,334</td></tr>
+                                    <tr><td>Buffalo, 70% liquid</td><td>1.071</td><td>588</td><td>8,355</td><td>4,749</td></tr>
+                                    <tr><td>Buffalo, air only</td><td>1.184</td><td>1,878</td><td>&ndash;</td><td>4,749</td></tr>
+                                    <tr><td>Phoenix, 70% liquid</td><td>1.179</td><td>2,493</td><td>4,656</td><td>912</td></tr>
+                                    <tr><td>Phoenix, air only</td><td>1.340</td><td>4,699</td><td>&ndash;</td><td>912</td></tr>
+                                </tbody>
+                            </table>
+                            </div>
+
+                            <p>
+                                Liquid capture lowers PUE in every climate, and the reason is the water temperature.
+                                A dry cooler can make 32 &deg;C facility water almost all year in Seattle (8,607 of 8,760 hours), while 18 &deg;C chilled water needs the chiller whenever the outdoor air is above about 11 &deg;C.
+                                Phoenix shows the other side: even the warm liquid loop needs the chiller for about half the year.
+                            </p>
+                            <p>
+                                Before trusting any of this, I checked it against hand calculations. Seattle economizer-only hours should be close to the hours when outdoor air is at or below the supply temperature minus both approaches:
+                                8,613 hours by hand vs. 8,607 simulated for the liquid plant, and 4,294 vs. 4,334 for the air plant.
+                                The CRAH fan energy for the air-only case is 1,008 MWh both by hand and in EnergyPlus. In all six cases both plants held setpoint every hour of the year.
+                            </p>
+
+                            <h2>Part load: does the shape of the load matter?</h2>
+
+                            <p>
+                                Data centers don't run at 100% all year, so the tool can take an hourly IT load profile.
+                                To generate profiles I used LBNL's <a href="https://github.com/LBNL-DataCenter-CoE/shape_maker">shape_maker</a>, which produces synthetic year-long IT load shapes:
+                                flat, or with business-hours or customer-facing daily peaks, at a chosen base load.
+                                The same profile drives the IT power and the plant loads hour by hour.
+                            </p>
+                            <p>
+                                I ran 106 profiles: five daily shapes at three base loads for each of the six cases, plus checks on noise level and random seed.
+                                In these runs the fans and pumps run at constant flow.
+                            </p>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/pue_vs_mean_load.svg" alt="Scatter plot of cooling-only PUE against mean IT load, one panel per city. In every city PUE rises as mean load falls from 100% to 40%, and the air-only cases sit well above the 70% liquid cases. Points for different load shapes at the same mean load nearly overlap.">
+                            </figure>
+
+                            <p>
+                                The average load is what matters. At the same average load, the five shapes differ by at most 0.009 in PUE, and noise and seed change it by 0.002 or less.
+                                PUE gets <em>worse</em> at part load because constant-flow fans and pumps draw the same power whatever the IT load, and that power is spread over less IT energy.
+                                That pointed to the next step: variable-speed fans and pumps.
+                            </p>
+
+                            <h2>Checking against ASHRAE 90.4</h2>
+
+                            <p>
+                                ASHRAE Standard 90.4 is the energy standard for data centers. Instead of PUE, its mechanical compliance path uses an annualized
+                                <b>mechanical load component (MLC)</b>: annual cooling energy over IT energy, averaged over runs at 25%, 50%, 75%, and 100% of design IT load (90.4-2025, Equation 6.5).
+                                The limit depends on climate zone.
+                                This model covers cooling only, with no heating or ventilation, so the right comparison is the <b>process cooling segment</b> of Table 6.5.
+                                For these 2 MW cases that is 0.16 in Seattle (4C), 0.18 in Buffalo (5A), and 0.19 in Phoenix (2B).
+                            </p>
+                            <p>
+                                Two features were needed to make the comparison fair:
+                            </p>
+                            <ul>
+                                <li>
+                                    <b>UPS and distribution losses.</b> The process cooling segment includes cooling the heat from UPS and power-distribution losses.
+                                    The tool takes UPS and distribution efficiencies at 25/50/75/100% load, the same form 90.4 uses for the electrical loss component.
+                                    For this check I used efficiencies that just meet the standard's maximum losses.
+                                    I looked at EnergyPlus's <code>ElectricLoadCenter:Transformer</code> for this, but with no zones its losses go outdoors, so the cooling plant would never see that heat.
+                                </li>
+                                <li>
+                                    <b>Variable-speed fans and pumps.</b> CRAH, CDU, and plant-loop flow follow the load down to a 30% minimum.
+                                    Power follows the fan law with part of the design pressure held by the control setpoint, using an assumed setpoint share of 25%.
+                                    The dry-cooler loop pumps stay at constant flow.
+                                </li>
+                            </ul>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/mlc_by_case.svg" alt="Bar chart of annualized MLC with variable speed and electrical losses, with each city's process cooling limit as a dashed line. Seattle: 0.071 with 70% liquid and 0.151 air only, limit 0.16. Buffalo: 0.082 and 0.179, limit 0.18. Phoenix: 0.201 and 0.348, limit 0.19.">
+                            </figure>
+
+                            <div class="table-responsive">
+                            <table class="table table-sm results fs-6">
+                                <thead>
+                                    <tr><th>Case</th><th>Constant flow</th><th>+ variable speed</th><th>+ losses</th><th>Both</th><th>Limit</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr><td>Seattle, 70% liquid</td><td>0.083</td><td>0.055</td><td>0.106</td><td>0.071</td><td>0.16</td></tr>
+                                    <tr><td>Seattle, air only</td><td>0.201</td><td>0.135</td><td>0.225</td><td>0.151</td><td>0.16</td></tr>
+                                    <tr><td>Buffalo, 70% liquid</td><td>0.091</td><td>0.064</td><td>0.118</td><td>0.082</td><td>0.18</td></tr>
+                                    <tr><td>Buffalo, air only</td><td>0.227</td><td>0.161</td><td>0.254</td><td>0.179</td><td>0.18</td></tr>
+                                    <tr><td>Phoenix, 70% liquid</td><td>0.201</td><td>0.166</td><td>0.246</td><td>0.201</td><td>0.19</td></tr>
+                                    <tr><td>Phoenix, air only</td><td>0.387</td><td>0.312</td><td>0.432</td><td>0.348</td><td>0.19</td></tr>
+                                </tbody>
+                            </table>
+                            </div>
+
+                            <p>
+                                The "Both" column is the one to compare with the limit.
+                                Cooling the electrical losses adds 0.02 to 0.05, and variable speed takes off 0.03 to 0.08.
+                                With both, the 70% liquid designs pass with room to spare in Seattle and Buffalo.
+                                Air only passes in Seattle by about 6% and lands right at the limit in Buffalo.
+                                Both Phoenix designs miss: the liquid one by about 6%, the air-only one by almost a factor of two.
+                            </p>
+                            <p>
+                                Phoenix liquid is close enough that the chiller curves could decide it.
+                                The curves stop at 10 &deg;C leaving water, so the model gives a chiller making 32 &deg;C water the efficiency it would have at 10 &deg;C.
+                                Real performance data at warm leaving-water temperatures might be enough to close the gap.
+                                Either way, this is a screening estimate, not a compliance calculation.
+                                90.4 also requires rack inlet conditions to stay in the recommended range for all but 300 hours a year, and a plant-only model can't check that.
+                            </p>
+
+                            <h2>Caveats</h2>
+                            <ul>
+                                <li>The six cases in the Results table run at a constant 100% IT load. Part-load profiles and variable speed are optional inputs, used in the sections above.</li>
+                                <li>The chiller performance curves (from the EnergyPlus <code>AirCooledChiller.idf</code> dataset) stop at 10 &deg;C leaving water, so the chillers here are modeled at their 10 &deg;C performance. That overstates chiller energy.</li>
+                                <li>Pump heads, fan pressure, approach temperatures, the variable-speed settings, and the UPS and distribution efficiencies are assumptions, marked as such in the inputs. Change them and the numbers change.</li>
+                                <li>Motor and drive efficiency are held constant at low speed, which is a little optimistic. There is no room air model, so rack inlet conditions are not checked.</li>
+                                <li>It's a screening tool: it does not replace a load calculation, manufacturer selections, or a stamped design.</li>
+                            </ul>
+
+                            <h2>Built with Claude Code</h2>
+                            <p>
+                                I built this with <a href="https://claude.com/claude-code">Claude Code</a>.
+                                I set the ground rules up front: no invented numbers (every value is an input, a cited source, or a simulation result), a hand-checked test for every equation, and documented reasons for every modeling choice.
+                                The debugging stories above came out of that process, and the README and code comments record the modeling choice each one forced.
+                            </p>
+
+                            <h2>Try it</h2>
+                            <p>
+                                The code, the example inputs, the sweep and MLC scripts, and the full method are on <a href="https://github.com/ericmartinpe/datacenter_cooling_sizer">GitHub</a>.
+                                You'll need Python 3.10+ and, for the annual run, EnergyPlus 25.2. Let me know what you think!
+                            </p>
+
+                            <!-- Footnotes -->
+                            <hr class="my-4">
+                            <div class="footnotes">
+                                <p id="fn1" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>1</sup>Cooling-only PUE = (IT energy + cooling energy) / IT energy. Cooling energy includes chillers, dry-cooler fans, plant pumps, CRAH fans, and CDU pumps.
+                                    It leaves out UPS and distribution losses (which the tool can add as an option), lighting, and other facility loads, so a full-facility PUE would be higher. <a href="#ref1">↩</a>
+                                </p>
+                            </div>
+                        </section>
+                    </article>
+                </div>
+            </div>
+        </div>
+        <!-- Footer-->
+        <footer class="py-5 bg-dark">
+            <div class="container"><p class="m-0 text-center text-white">&copy; 2026 <a href="../../index.html">ericmartinpe.com</a></p></div>
+            <div class="container"><p class="m-0 text-center text-white">source code: <a href="https://github.com/ericmartinpe/ericmartinpe.github.io">ericmartinpe.github.io</a></p></div>
+        </footer>
+        <!-- Bootstrap core JS-->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- Core theme JS-->
+        <script src="js/scripts.js"></script>
+    </body>
+</html>
