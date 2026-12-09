@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" width="640" height="300" role="img" aria-labelledby="t d">
   <title id="t">Cooling-only PUE by climate</title>
-  <desc id="d">Annual cooling-only PUE from EnergyPlus 25.2, 2 MW IT. Seattle: 1.064 with 70% liquid capture, 1.161 air only. Buffalo: 1.071 and 1.184. Phoenix: 1.179 and 1.340.</desc>
+  <desc id="d">Annual cooling-only PUE from EnergyPlus 25.2, 2 MW IT. San Francisco: 1.072 with 70% liquid capture, 1.187 air only. Chicago: 1.079 and 1.201. Tampa: 1.142 and 1.356.</desc>
   <style>
     .surface { fill: #ffffff; }
     .ink { fill: #191919; }
@@ -26,42 +26,38 @@
   <text class="ink title" x="20" y="28">Cooling-only PUE, 2 MW IT, TMY3 weather</text>
 
   <!-- legend -->
-  <rect class="liquid" x="90" y="43" width="10" height="10" rx="2"/>
-  <text class="ink" x="106" y="52">70% liquid capture</text>
-  <rect class="air" x="250" y="43" width="10" height="10" rx="2"/>
-  <text class="ink" x="266" y="52">Air only</text>
-
-  <!-- grid: x = 90 + (PUE - 1) * 1175 -->
-  <line class="grid" x1="207.5" y1="66" x2="207.5" y2="246"/>
-  <line class="grid" x1="325" y1="66" x2="325" y2="246"/>
-  <line class="grid" x1="442.5" y1="66" x2="442.5" y2="246"/>
+  <rect class="liquid" x="120" y="43" width="10" height="10" rx="2"/>
+  <text class="ink" x="136" y="52">70% liquid capture</text>
+  <rect class="air" x="280" y="43" width="10" height="10" rx="2"/>
+  <text class="ink" x="296" y="52">Air only</text>
+  <!-- grid: x = 120 + (PUE - 1) * 1100 -->
+  <line class="grid" x1="230" y1="66" x2="230" y2="246"/>
+  <line class="grid" x1="340" y1="66" x2="340" y2="246"/>
+  <line class="grid" x1="450" y1="66" x2="450" y2="246"/>
   <line class="grid" x1="560" y1="66" x2="560" y2="246"/>
-  <line class="axis" x1="90" y1="66" x2="90" y2="246"/>
-  <text class="ink2" x="90" y="264" text-anchor="middle">1.00</text>
-  <text class="ink2" x="207.5" y="264" text-anchor="middle">1.10</text>
-  <text class="ink2" x="325" y="264" text-anchor="middle">1.20</text>
-  <text class="ink2" x="442.5" y="264" text-anchor="middle">1.30</text>
+  <line class="axis" x1="120" y1="66" x2="120" y2="246"/>
+  <text class="ink2" x="120" y="264" text-anchor="middle">1.00</text>
+  <text class="ink2" x="230" y="264" text-anchor="middle">1.10</text>
+  <text class="ink2" x="340" y="264" text-anchor="middle">1.20</text>
+  <text class="ink2" x="450" y="264" text-anchor="middle">1.30</text>
   <text class="ink2" x="560" y="264" text-anchor="middle">1.40</text>
-  <text class="ink2" x="325" y="288" text-anchor="middle">PUE (bar length = cooling energy / IT energy)</text>
-
-  <!-- Seattle -->
-  <text class="ink group" x="80" y="96" text-anchor="end">Seattle</text>
-  <path class="liquid" d="M90 72 H161.2 A4 4 0 0 1 165.2 76 V86 A4 4 0 0 1 161.2 90 H90 Z"><title>Seattle, 70% liquid: PUE 1.064</title></path>
-  <text class="ink" x="171.2" y="85">1.064</text>
-  <path class="air" d="M90 92 H275.2 A4 4 0 0 1 279.2 96 V106 A4 4 0 0 1 275.2 110 H90 Z"><title>Seattle, air only: PUE 1.161</title></path>
-  <text class="ink" x="285.2" y="105">1.161</text>
-
-  <!-- Buffalo -->
-  <text class="ink group" x="80" y="160" text-anchor="end">Buffalo</text>
-  <path class="liquid" d="M90 136 H169.4 A4 4 0 0 1 173.4 140 V150 A4 4 0 0 1 169.4 154 H90 Z"><title>Buffalo, 70% liquid: PUE 1.071</title></path>
-  <text class="ink" x="179.4" y="149">1.071</text>
-  <path class="air" d="M90 156 H302.2 A4 4 0 0 1 306.2 160 V170 A4 4 0 0 1 302.2 174 H90 Z"><title>Buffalo, air only: PUE 1.184</title></path>
-  <text class="ink" x="312.2" y="169">1.184</text>
-
-  <!-- Phoenix -->
-  <text class="ink group" x="80" y="224" text-anchor="end">Phoenix</text>
-  <path class="liquid" d="M90 200 H296.3 A4 4 0 0 1 300.3 204 V214 A4 4 0 0 1 296.3 218 H90 Z"><title>Phoenix, 70% liquid: PUE 1.179</title></path>
-  <text class="ink" x="306.3" y="213">1.179</text>
-  <path class="air" d="M90 220 H485.5 A4 4 0 0 1 489.5 224 V234 A4 4 0 0 1 485.5 238 H90 Z"><title>Phoenix, air only: PUE 1.340</title></path>
-  <text class="ink" x="495.5" y="233">1.340</text>
+  <text class="ink2" x="340" y="288" text-anchor="middle">PUE (bar length = cooling energy / IT energy)</text>
+  <!-- San Francisco -->
+  <text class="ink group" x="110" y="96" text-anchor="end">San Francisco</text>
+  <path class="liquid" d="M120 72 H195.2 A4 4 0 0 1 199.2 76 V86 A4 4 0 0 1 195.2 90 H120 Z"><title>San Francisco, 70% liquid: PUE 1.072</title></path>
+  <text class="ink" x="205.2" y="85">1.072</text>
+  <path class="air" d="M120 92 H321.7 A4 4 0 0 1 325.7 96 V106 A4 4 0 0 1 321.7 110 H120 Z"><title>San Francisco, air only: PUE 1.187</title></path>
+  <text class="ink" x="331.7" y="105">1.187</text>
+  <!-- Chicago -->
+  <text class="ink group" x="110" y="160" text-anchor="end">Chicago</text>
+  <path class="liquid" d="M120 136 H202.9 A4 4 0 0 1 206.9 140 V150 A4 4 0 0 1 202.9 154 H120 Z"><title>Chicago, 70% liquid: PUE 1.079</title></path>
+  <text class="ink" x="212.9" y="149">1.079</text>
+  <path class="air" d="M120 156 H337.1 A4 4 0 0 1 341.1 160 V170 A4 4 0 0 1 337.1 174 H120 Z"><title>Chicago, air only: PUE 1.201</title></path>
+  <text class="ink" x="347.1" y="169">1.201</text>
+  <!-- Tampa -->
+  <text class="ink group" x="110" y="224" text-anchor="end">Tampa</text>
+  <path class="liquid" d="M120 200 H272.2 A4 4 0 0 1 276.2 204 V214 A4 4 0 0 1 272.2 218 H120 Z"><title>Tampa, 70% liquid: PUE 1.142</title></path>
+  <text class="ink" x="282.2" y="213">1.142</text>
+  <path class="air" d="M120 220 H507.6 A4 4 0 0 1 511.6 224 V234 A4 4 0 0 1 507.6 238 H120 Z"><title>Tampa, air only: PUE 1.356</title></path>
+  <text class="ink" x="517.6" y="233">1.356</text>
 </svg>
