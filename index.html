@@ -117,25 +117,6 @@
         </div>
         <div class="bg-black">   <!-- this div hides the weird white spaces between some projects in mobile -->
 
-        <!-- Data Center Plant Modeling -->
-        <div class="row justify-content-center no-gutters">
-          <div class="col-lg-6 project-media">
-            <img class="contain" src="blog/05/img/pue_by_climate.svg" alt="Bar chart of cooling-only PUE by climate: Seattle 1.064 with 70% liquid capture vs. 1.161 air only; Buffalo 1.071 vs. 1.184; Phoenix 1.179 vs. 1.340" loading="lazy">
-          </div>
-          <div class="col-lg-6">
-            <div class="bg-black h-100 project">
-              <div class="d-flex h-100">
-                <div class="project-text w-100 my-auto text-left">
-                  <h4 class="text-white">Data Center Plant Modeling</h4>
-                  <p class="project-tags">Python &middot; EnergyPlus &middot; built with Claude Code</p>
-                  <p class="mb-3 text-white-50">Rack count and kW/rack in; a sized cooling system out. Splits IT heat between direct-to-chip liquid and air, sizes CDUs and the liquid header (Q = m&#775;&middot;c<sub>p</sub>&middot;&Delta;T), checks dry-cooler heat rejection against the ASHRAE design dry-bulb, and counts economizer hours from an EPW file. An EnergyPlus plant model, built in Python as epJSON, simulates a year of chillers, dry coolers and pumps, reports a cooling-only PUE, and screens the design against the ASHRAE 90.4 mechanical load component.</p>
-                  <p class="mb-0 project-links"><a href="blog/05/05dc-plant-model.html">Blog post</a> | <a href="https://github.com/ericmartinpe/dc-plant-model">GitHub</a></p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
         <h3 class="text-white text-center py-4 mb-0">Professional Projects</h3>
 
         <!-- EnergyPlus MCP Server -->
@@ -211,6 +192,25 @@
         </div>
 
         <h3 class="text-white text-center py-4 mb-0">Personal Projects</h3>
+
+        <!-- Data Center Plant Modeling -->
+        <div class="row justify-content-center no-gutters">
+          <div class="col-lg-6 project-media">
+            <img class="contain" src="blog/05/img/plant_config.svg" alt="Diagram of the CDU and CRAH cooling plants in the EnergyPlus model, each with a pump, economizer heat exchanger, air-cooled chiller, and a dry cooler on a separate condenser loop" loading="lazy">
+          </div>
+          <div class="col-lg-6">
+            <div class="bg-black h-100 project">
+              <div class="d-flex h-100">
+                <div class="project-text w-100 my-auto text-left">
+                  <h4 class="text-white">Data Center Plant Modeling</h4>
+                  <p class="project-tags">Python &middot; EnergyPlus &middot; shape_maker</p>
+                  <p class="mb-3 text-white-50">A screening tool that sizes liquid and air cooling for a data center from rack count, kW per rack, and liquid capture fraction. An EnergyPlus plant model simulates a year of operation under LBNL shape_maker load profiles, then reports cooling-only PUE and the ASHRAE 90.4 mechanical load component.</p>
+                  <p class="mb-0 project-links"><a href="blog/05/05dc-plant-model.html">Blog post</a> | <a href="https://github.com/ericmartinpe/dc-plant-model">GitHub</a></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
 
         <!-- jEuclid -->
         <div class="row justify-content-center no-gutters">
