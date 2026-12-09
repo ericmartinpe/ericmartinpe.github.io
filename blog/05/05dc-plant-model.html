@@ -367,6 +367,7 @@
                                 <li>The chiller performance curves (from the EnergyPlus <code>AirCooledChiller.idf</code> dataset) stop at 10&deg;C leaving water, so the chillers here are modeled at their 10&deg;C performance. That overstates chiller energy.</li>
                                 <li>Pump heads, fan pressure, approach temperatures, the variable-speed settings, and the UPS and distribution efficiencies are assumptions, marked as such in the inputs. Change them and the numbers change.</li>
                                 <li>Motor and drive efficiency are held constant at low speed, which is a little optimistic. There is no room air model, so rack inlet conditions are not checked.</li>
+                                <li>All liquid-captured heat is modeled as D2C cold-plate load on the CDUs. Immersion cooling and rear-door heat exchangers are out of scope for now.</li>
                                 <li>It's a screening tool: it does not replace a load calculation, manufacturer selections, or a stamped design.</li>
                             </ul>
                             
