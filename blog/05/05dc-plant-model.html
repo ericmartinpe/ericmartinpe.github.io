@@ -116,7 +116,7 @@
                             <h2>The EnergyPlus model</h2>
 
                             <p>
-                                The tool writes the EnergyPlus model in <a href="../00/00scripting_eplus.html#epjson">epJSON</a> format. It builds the model as a Python dictionary, so unit tests can check it directly without running EnergyPlus.
+                                The tool builds the model as a Python dictionary, so unit tests can check it directly without running EnergyPlus, and writes the model in <a href="../00/00scripting_eplus.html#epjson">epJSON</a> format.
                             </p>
                             <p>
                                 It is a plant-only model; there are no thermal zones or building geometry. Each hydronic loop is served by its own plant:
@@ -128,7 +128,7 @@
                             <p>
                                 Each plant's supply side has a pump, a water-side economizer heat exchanger, and an air-cooled chiller that trims whenever the economizer can't meet the load.
                                 The heat exchanger rejects to its own condenser loop with a dry cooler (<code>FluidCooler:SingleSpeed</code>).
-                                Each plant's demand side has a synthetic heat load (<code>LoadProfile:Plant</code>) driven by an hourly <code>Schedule:File</code>. Additional heat loads are added to represent the CRAH fan, CDU pump, and electrical loss.
+                                Each plant's demand side is a single synthetic heat load (<code>LoadProfile:Plant</code>) driven by an hourly <code>Schedule:File</code>. Each hour's value is the IT heat captured by that plant plus the heat from its own fans or pumps: CDU pump power for the CDU plant; CRAH fan power plus UPS and distribution losses for the CRAH plant.
                             </p>
 
                             <figure class="figure mb-4">
@@ -144,8 +144,8 @@
 
                             <p>
                                 ASHRAE TC 9.9 groups liquid-cooled facilities into classes by the facility water supplied to the CDUs (or directly to liquid-cooled equipment).
-                                The number in each class name is the maximum supply temperature in&deg;C, so a W27 facility delivers water at no more than 27&deg;C.
-                                These names replaced the older W1&ndash;W5 classes from 2011; the table lists the former name next to each current class.
+                                The number in each class name is the maximum supply temperature in&deg;C (e.g. a W27 facility delivers water at no more than 27&deg;C).
+                                These names replaced the older W1&ndash;W5 classes from 2011. The table below lists the former name next to each current class, and highlights the class used in the example analyses.
                             </p>
 
                             <div class="table-responsive">
@@ -165,21 +165,20 @@
                             </div>
 
                             <p>
-                                The class is a promise about the water the facility delivers.
-                                In return, the hardware vendor guarantees that their equipment works with any supply temperature up to that limit.
+                                The class establishes the facility's water delivery specification, under which the hardware vendor guarantees full equipment compatibility up to the rated temperature limit.
                                 The real lower limit is the room dew point, because colder water causes condensation.
                                 A higher class means fewer chiller hours and less cooling energy.
                                 The cost is warmer coolant at the chips, and the CDU approach (about 3&deg;C) uses up part of that margin.
                             </p>
                             <p>
-                                The tool doesn't take the class as an input. It takes temperatures, and the class follows from them.
+                                The tool doesn't take the class as an input; it takes temperatures.
                                 The modeled class is the lowest class whose limit is at or above the facility supply temperature, <code>heat_rejection.facility_supply_c</code>.
                                 In the examples, the chain works backward from the chips:
                             </p>
                             <ol>
                                 <li>The technology cooling system (TCS), the CDU's secondary loop that feeds the cold plates, is supplied at 35&deg;C.</li>
                                 <li>With a 3&deg;C CDU approach, the facility water can be no warmer than 35 &minus; 3 = 32&deg;C.</li>
-                                <li>The facility supply is set to that limit, 32&deg;C. That is exactly the W32 limit, so the modeled facility is <b>W32</b>.</li>
+                                <li>The facility supply is set to that limit, 32&deg;C, so the modeled facility is class <b>W32</b>.</li>
                             </ol>
                             <p>
                                 When the inputs are loaded, the tool checks step 2 and rejects any facility water too warm to cool the TCS through the CDU:
@@ -195,14 +194,14 @@
                             <p>
                                 To model a different class, set <code>facility_supply_c</code> to that class's limit and raise <code>liquid_loop.supply_c</code> to keep it at least the CDU approach above the facility supply.
                                 For example, W40 needs a TCS supply of at least 43&deg;C with a 3&deg;C approach.
-                                The CRAH plant's 18&deg;C chilled water is for air cooling and is outside these liquid-cooling classes.
+                                Note that the CRAH plant's chilled water is for air cooling only, so it is not relevant to these liquid-cooling classes.
                             </p>
 
                             <h2>Results</h2>
 
                             <p>
                                 Six cases: 40 racks at 50 kW (2 MW IT) running flat out all year, in San Francisco, Chicago, and Tampa, each with 70% liquid capture and with air cooling only.
-                                All three weather files ship with EnergyPlus 25.2, so the examples run without downloading anything.
+                                All three weather files are included with EnergyPlus 25.2, so the examples run without needing to download additional weather files.
                             </p>
 
                             <figure class="figure mb-4">
@@ -240,19 +239,19 @@
                             <h2>Part load: does the shape of the load matter?</h2>
 
                             <p>
-                                Data centers don't run at 100% all year, so the tool can take an hourly IT load profile.
+                                The tool uses hourly (8,760) IT load profiles to model daily, weekly, and seasonal load fluctuations.
                                 Measured hourly IT loads are hard to come by, so I generated synthetic ones with
                                 <a href="https://github.com/LBNL-DataCenter-CoE/shape_maker">shape_maker</a>, an open-source tool from Lawrence Berkeley National Laboratory's Center of Expertise for Energy Efficiency in Data Centers.
-                                It builds a year of IT load, as a fraction of design, from a few knobs:
+                                Given a few input parameters, it builds a year of IT load as a fraction of the design load:
                             </p>
                             <ul>
                                 <li>
-                                    <b>A target average load, <code>l0</code>:</b> the annual average IT load as a fraction of design, so <code>l0</code> = 0.6 means the data center averages 60% of its design IT load over the year.
+                                    <b>Target average load, <code>l0</code>:</b> the annual average IT load as a fraction of design, so <code>l0</code> = 0.6 means the data center averages 60% of its design IT load over the year.
                                     shape_maker lowers the overnight base load so that the daily peaks bring the annual average back up to about <code>l0</code>.
                                     It lands a little high for the peaky shapes: at <code>l0</code> = 0.6, the flat profile averages 0.600 and the business high diurnal one 0.631.
                                 </li>
                                 <li>
-                                    <b>A daily shape.</b> Flat; <em>business</em>, with a weekday peak from 8 am to 5 pm and flat weekends and holidays; or <em>customer</em>, with a peak from 4 to 9 pm every day.
+                                    <b>Profile shape.</b> Flat; <em>business</em>, with a weekday peak from 8 am to 5 pm and flat weekends and holidays; or <em>customer</em>, with a peak from 4 to 9 pm every day.
                                     The peak is 1.1 &times; <code>l0</code>, or 1.35 &times; <code>l0</code> for the "high" versions, so in the business high diurnal profile the working-day peak is about 40% above the overnight base.
                                     Each day's peak varies by &plusmn;5%, and it ramps up and down over an hour.
                                 </li>
@@ -261,8 +260,7 @@
                                     The 15-minute values are averaged to hours, which is what EnergyPlus reads.
                                 </li>
                                 <li>
-                                    <b>A random seed,</b> so a profile can be regenerated exactly.
-                                    One gotcha: shape_maker wants a NumPy <code>RandomState</code>, not an integer. Passing <code>42</code> fails with <code>'int' object has no attribute 'choice'</code>.
+                                    <b>Random seed.</b> Fixes the random draws (peak variation and noise), so the same seed always gives the same profile.
                                 </li>
                             </ul>
 
@@ -288,7 +286,7 @@
                                 To see whether that holds in general, I ran a sweep.
                             </p>
                             <p>
-                                I ran 106 profiles: five daily shapes at three target average loads (<code>l0</code> = 0.4, 0.6, and 0.8, or 40%, 60%, and 80% of design) for each of the six cases, plus checks on noise level and random seed.
+                                I ran 106 profiles: five daily shapes at three target average loads (<code>l0</code> = 0.4, 0.6, and 0.8) for each of the six cases, plus checks on noise level and random seed.
                                 In these runs the fans and pumps run at constant flow.
                             </p>
 
@@ -319,12 +317,10 @@
                                     <b>UPS and distribution losses.</b> The process cooling segment includes cooling the heat from UPS and power-distribution losses.
                                     The tool takes UPS and distribution efficiencies at 25/50/75/100% load, the same form 90.4 uses for the electrical loss component.
                                     For this check I used efficiencies that just meet the standard's maximum losses.
-                                    I looked at EnergyPlus's <code>ElectricLoadCenter:Transformer</code> for this, but with no zones its losses go outdoors, so the cooling plant would never see that heat.
                                 </li>
                                 <li>
                                     <b>Variable-speed fans and pumps.</b> CRAH, CDU, and plant-loop flow follow the load down to a 30% minimum.
-                                    Power follows the fan law with part of the design pressure held by the control setpoint, using an assumed setpoint share of 25%.
-                                    The dry-cooler loop pumps stay at constant flow.
+                                    The dry-cooler loop pumps remain constant flow.
                                 </li>
                             </ul>
 
@@ -334,30 +330,30 @@
 
                             <div class="table-responsive">
                             <table class="table table-sm results fs-6">
+                                <caption>Annualized MLC, including UPS and distribution losses. Each cell is a separate run.</caption>
                                 <thead>
-                                    <tr><th>Case</th><th>Constant flow</th><th>+ variable speed</th><th>+ losses</th><th>Both</th><th>Limit</th></tr>
+                                    <tr><th>Case</th><th>Constant flow</th><th>Variable flow</th><th>Limit</th></tr>
                                 </thead>
                                 <tbody>
-                                    <tr><td>San Francisco, 70% liquid</td><td>0.089</td><td>0.061</td><td>0.115</td><td>0.078</td><td>0.16</td></tr>
-                                    <tr><td>San Francisco, air only</td><td>0.222</td><td>0.153</td><td>0.249</td><td>0.171</td><td>0.16</td></tr>
-                                    <tr><td>Chicago, 70% liquid</td><td>0.099</td><td>0.071</td><td>0.128</td><td>0.091</td><td>0.18</td></tr>
-                                    <tr><td>Chicago, air only</td><td>0.245</td><td>0.178</td><td>0.274</td><td>0.198</td><td>0.18</td></tr>
-                                    <tr><td>Tampa, 70% liquid</td><td>0.161</td><td>0.128</td><td>0.208</td><td>0.165</td><td>0.26</td></tr>
-                                    <tr><td>Tampa, air only</td><td>0.405</td><td>0.330</td><td>0.452</td><td>0.367</td><td>0.26</td></tr>
+                                    <tr><td>San Francisco, 70% liquid</td><td>0.115</td><td>0.078</td><td>0.16</td></tr>
+                                    <tr><td>San Francisco, air only</td><td>0.249</td><td>0.171</td><td>0.16</td></tr>
+                                    <tr><td>Chicago, 70% liquid</td><td>0.128</td><td>0.091</td><td>0.18</td></tr>
+                                    <tr><td>Chicago, air only</td><td>0.274</td><td>0.198</td><td>0.18</td></tr>
+                                    <tr><td>Tampa, 70% liquid</td><td>0.208</td><td>0.165</td><td>0.26</td></tr>
+                                    <tr><td>Tampa, air only</td><td>0.452</td><td>0.367</td><td>0.26</td></tr>
                                 </tbody>
                             </table>
                             </div>
 
                             <p>
-                                The "Both" column is the one to compare with the limit.
-                                Cooling the electrical losses adds 0.03 to 0.05, and variable speed takes off 0.03 to 0.08.
-                                With both, the 70% liquid designs pass in all three climates: at about half the limit in San Francisco and Chicago, and with a margin of about a third in Tampa.
+                                Variable flow takes 0.037 to 0.085 off the MLC, more for the air-only designs, where fans are a larger share of cooling energy.
+                                With variable flow, the 70% liquid designs pass in all three climates: at about half the limit in San Francisco and Chicago, and with a margin of about a third in Tampa.
                                 The air-only designs miss in all three: by about 7% in San Francisco, 10% in Chicago, and 41% in Tampa.
                             </p>
                             <p>
-                                The San Francisco and Chicago air-only misses are close enough that the chiller curves could decide them.
-                                The curves stop at 10&deg;C leaving water, so the model gives a chiller making 18&deg;C water the efficiency it would have at 10&deg;C.
-                                Real performance data at warmer leaving-water temperatures might be enough to close those gaps; Tampa air only is too far off for that.
+                                The narrow air-only gaps in San Francisco and Chicago may come down to chiller curve limits.
+                                The curves used in this anlysis (from the EnergyPlus <code>AirCooledChiller.idf</code> dataset) max out at 10&deg;C leaving water, forcing the model to apply 10&deg;C efficiency to an 18&deg;C output. 
+                                Using actual performance data for warmer water temperatures would likely resolve those shortfalls, though Tampa's gap probably remains too wide.
                                 Either way, this is a screening estimate, not a compliance calculation.
                                 90.4 also requires rack inlet conditions to stay in the recommended range for all but 300 hours a year, and a plant-only model can't check that.
                             </p>
@@ -375,7 +371,7 @@
                             <h2>Lessons learned</h2>
 
                             <p>
-                                A plant-only model with a constant load turned out to be a good initial stress test. A few things that bit me:
+                                A plant-only model with a constant load turned out to be a good initial stress test. A few things didn't work:
                             </p>
                             <ul>
                                 <li>
