@@ -11,6 +11,13 @@
         <link rel="icon" href="../public/img/cbecc.ico" type="image/x-icon">
         <!-- Core theme CSS (includes Bootstrap)-->
         <link href="css/styles.css" rel="stylesheet" />
+        <style>
+            /* Widths follow each image's aspect ratio (flex-grow), so heights match within a row */
+            .model-collage { display: block; padding: 0.5rem; background-color: #fff; }
+            .model-collage-row { display: flex; gap: 0.5rem; }
+            .model-collage-row + .model-collage-row { margin-top: 0.5rem; }
+            .model-collage-row img { flex: 1 1 0; min-width: 0; align-self: flex-start; }
+        </style>
     </head>
     <body>
         <!-- Responsive navbar-->
@@ -45,7 +52,20 @@
                         <!-- Blog post 06-->
                         <div class="col-lg-6">
                             <div class="card mb-4">
-                                <a href="06/06pdf-energyplus-skill.html"><img class="card-img-top" src="06/img/standard-design-large.png" alt="3D view of a school-age center model generated from PDF plans" /></a>
+                                <a class="card-img-top model-collage" href="06/06pdf-energyplus-skill.html">
+                                    <span class="model-collage-row">
+                                        <img style="flex-grow: 1.825;" src="06/img/standard-design-large.png" alt="School-age center model generated from PDF plans" />
+                                        <img style="flex-grow: 1.522;" src="06/img/permit-sonoma.png" alt="House model generated from PDF plans" />
+                                    </span>
+                                    <span class="model-collage-row">
+                                        <img style="flex-grow: 1.912;" src="06/img/bertie-county-nc.png" alt="Emergency services center model generated from PDF plans" />
+                                        <img style="flex-grow: 2.332;" src="06/img/sargent-tx.png" alt="Community center and library model generated from PDF plans" />
+                                    </span>
+                                    <span class="model-collage-row">
+                                        <img style="flex-grow: 2.589;" src="06/img/west-lafayette-in-1.png" alt="Fire station model generated from PDF plans" />
+                                        <img style="flex-grow: 2.837;" src="06/img/west-lafayette-in-2.png" alt="Public safety center model generated from PDF plans" />
+                                    </span>
+                                </a>
                                 <div class="card-body">
                                     <div class="small text-muted">December, 2026</div>
                                     <h2 class="card-title h4">From PDF Plans to EnergyPlus</h2>
