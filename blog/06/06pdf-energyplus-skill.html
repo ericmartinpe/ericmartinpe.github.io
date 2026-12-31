@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="An agent skill that turns building plan PDFs into EnergyPlus geometry in epJSON format." />
+        <meta name="author" content="Eric Martin" />
+        <title>Blog Post </title>
+        <!-- Favicon-->
+        <link rel="shortcut icon" href="../../public/img/cbecc.ico" type="image/x-icon">
+        <link rel="icon" href="../../public/img/cbecc.ico" type="image/x-icon">
+
+
+        <!-- Core theme CSS (includes Bootstrap)-->
+        <link href="../css/styles.css" rel="stylesheet" />
+        <!-- Syntax highlighting only -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Microsoft/vscode/extensions/markdown-language-features/media/highlight.css">
+        <style>
+            pre {
+                background-color: #f6f8fa;
+                padding: 16px;
+                border-radius: 6px;
+                overflow: auto;
+            }
+            pre code {
+                background-color: transparent;
+            }
+            .model-row {
+                margin-bottom: 1.5rem;
+            }
+            @media (min-width: 768px) {
+                /* Widths follow each image's aspect ratio (flex-grow), so heights match */
+                .model-row {
+                    display: flex;
+                    gap: 1rem;
+                }
+                .model-row .figure {
+                    flex: 1 1 0;
+                    min-width: 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Responsive navbar-->
+        <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+            <div class="container">
+                <a class="navbar-brand" href="../../index.html">ericmartinpe.com</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+                <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                        <li class="nav-item"><a class="nav-link" href="../../index.html">Home</a></li>
+                        <li class="nav-item"><a class="nav-link active" aria-current="page" href="../blog_home.html">Blog</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        <!-- Page content-->
+        <div class="container mt-5">
+            <div class="row">
+                <div class="col-lg-8">
+                    <!-- Post content-->
+                    <article>
+                        <!-- Post header-->
+                        <header class="mb-4">
+                        <!-- Post title-->
+                        <h1 class="fw-bolder mb-1">PDF Drawings to EnergyPlus Geometry</h1>
+                            <!-- Post meta content-->
+                            <div class="text-muted fst-italic mb-2">December, 2026</div>
+                        </header>
+                        <!-- Post content-->
+                        <section class="fs-5 mb-4">
+                            <p>
+                                I've been dreaming about this for over a decade now: software that takes in architectural drawings and spits out simplified model geometry.
+                                Until recently, if you were lucky, getting there means tedious hours of tracing over a 3D architectural model in Revit. If you're less lucky, it means exporting 2D CAD drawings (or scanning physical blueprints) to PDF and tracing over those.
+                            </p>
+                            <p>
+                                However the drawings were first developed, they almost always end up as a set of PDFs for submittal, so the dream tool is most valuable if it starts from a PDF.
+                                The output could be another generic format, like gbXML or SDD, but for my own work I want EnergyPlus <a href="../00/00scripting_eplus.html#epjson">epJSON</a> (or IDF).
+                            </p>
+                            <p>
+                                For years, that was an impossible fantasy. When generative AI came along a couple of years ago, I thought, "Maybe I can use that to do it?" But I still knew very little about applying AI in this way.
+                                Then, this past October, Vincent Cadoret's <a href="https://lnkd.in/p/g8YcVJDV">LinkedIn post</a> caught my attention. His <a href="https://github.com/vinnividivicci/hvac-loads-skill">hvac-loads-skill</a> does a piece of what I wanted:
+                            </p>
+                            <blockquote class="blockquote ps-3 border-start">
+                                "Feed it a <b>PDF</b> of house plans, vector or scanned. Get back room-by-room heating and cooling loads, a full report, and <b>a 3D model</b> of every surface in the calc."
+                            </blockquote>
+                            <p>
+                                I played around with it, stripped out the parts I didn't need (the load calculations and reporting), and made it epJSON-native.
+                                It handled <a href="https://permit.sonomacounty.gov/Microsites/Permit%20Sonoma/Documents/Archive/Forms/_BPC%20Building%20Plan%20Check/BPC-022-Sample-House-Plans.pdf">Permit Sonoma's BPC-022 sample house</a>, Vincent's own test example, just fine, though the output was a little messy.
+                                Commercial buildings were another story: many of the drawings I tried failed terribly.
+                            </p>
+                            <p>
+                                So I ran it on dozens of building plans, and each problem I fixed went back into the skill.
+                                Between those fixes and better foundation models, it has come a long way.
+                                The result is <a href="https://github.com/ericmartinpe/pdf-energyplus-skill">pdf-energyplus-skill</a>, <b>an agent skill that turns architectural PDFs into EnergyPlus geometry</b>, and I'm proud to say it's working remarkably well!
+                            </p>
+
+                            <p>
+                                Here are some of the results, shown in the skill's 3D view:
+                            </p>
+
+                            <div class="model-row">
+                                <figure class="figure" style="flex-grow: 1.825;">
+                                    <img class="figure-img img-fluid" src="img/standard-design-large.png" alt="3D view of a large one-story school-age center model with hipped roofs, a raised central atrium with clerestory windows, and roof overhangs on every side.">
+                                    <figcaption class="figure-caption">The U.S. Army Corps of Engineers' standard design for a large school-age center, generated from its published PDF drawings: 26 zones and 72 windows and doors.</figcaption>
+                                </figure>
+                                <figure class="figure" style="flex-grow: 1.522;">
+                                    <img class="figure-img img-fluid" src="img/permit-sonoma.png" alt="3D model of a one-story house with gable roofs, overhangs, and an attached garage.">
+                                    <figcaption class="figure-caption">Permit Sonoma's sample house, with its crawlspace and attic.</figcaption>
+                                </figure>
+                            </div>
+
+                            <div class="model-row">
+                                <figure class="figure" style="flex-grow: 1.912;">
+                                    <img class="figure-img img-fluid" src="img/bertie-county-nc.png" alt="3D model of a one-story building with parapets, a raised roof section, and entrance canopies.">
+                                    <figcaption class="figure-caption">Emergency services center.</figcaption>
+                                </figure>
+                                <figure class="figure" style="flex-grow: 2.332;">
+                                    <img class="figure-img img-fluid" src="img/sargent-tx.png" alt="3D model of a long one-story building with gable roofs, a gabled entrance canopy, and awnings over the windows.">
+                                    <figcaption class="figure-caption">Community center and library, with gable roofs and window awnings.</figcaption>
+                                </figure>
+                            </div>
+
+                            <div class="model-row">
+                                <figure class="figure" style="flex-grow: 2.589;">
+                                    <img class="figure-img img-fluid" src="img/west-lafayette-in-1.png" alt="3D model of a fire station with a low office and living wing on the left and four tall glazed bay doors on the right.">
+                                    <figcaption class="figure-caption">Fire station.</figcaption>
+                                </figure>
+                                <figure class="figure" style="flex-grow: 2.837;">
+                                    <img class="figure-img img-fluid" src="img/west-lafayette-in-2.png" alt="3D model of a long, multi-level public safety center with a glazed lobby in the middle and large vehicle doors.">
+                                    <figcaption class="figure-caption">Public safety center, modeled with 61 zones.</figcaption>
+                                </figure>
+                            </div>
+
+                            <h2>How it works</h2>
+
+                            <p>
+                                A skill is a folder of instructions and scripts that an AI agent loads when a task calls for it<sup><a href="#fn1" id="ref1">[1]</a></sup>.
+                                Here, the agent reads the drawings and makes the judgment calls, and Python scripts do the measuring, geometry, and checking:
+                            </p>
+                            <ol>
+                                <li><b>Takeoff:</b> The agent calibrates each sheet against its dimension strings (never the printed scale note), then writes the rooms and openings to a <code>building.json</code> file.</li>
+                                <li><b>Checks:</b> Dimension chains have to add up, and modeled areas are compared with the areas printed on the plans. The model is also drawn over the plans and in 3D.</li>
+                                <li><b>Confirmation:</b> You review the geometry before anything is exported.</li>
+                                <li><b>Export:</b> The scripts write the epJSON (and an IDF, if you want one).</li>
+                                <li><b>Validation:</b> With the <code>--validate</code> option, a temporary copy of the model is run through EnergyPlus for a single design day, no weather file needed. This catches problems that are easy to miss in a 3D view, like zones that aren't fully enclosed, mismatched interzone surfaces, and windows that extend past their walls. You get a pass/fail result with any errors and warnings.</li>
+                            </ol>
+                            <p>
+                                The output is geometry only: zones, surfaces, windows, doors, and shading, with interzone surfaces paired and placeholder constructions.
+                            </p>
+
+                            <h2>What's new</h2>
+
+                            <h3>Skewed wings and sloping sites</h3>
+                            <p>
+                                The original skill was built around houses. One school building I tested, built into a hillside, has wings at different angles, a sloping site, and deep overhangs.
+                                Now each wing can be entered in its own grid coordinates, walls are split where the ground line crosses them, and overhangs, decks, and canopies become shading surfaces.
+                            </p>
+
+                            <h3>Geometry that survives SketchUp</h3>
+                            <p>
+                                A model can run in EnergyPlus and still be a mess to edit.
+                                When I opened the early models in SketchUp, I got overlapping windows, windows floating off their walls, and a stack of "surface was subdivided" warnings. The fixes:
+                            </p>
+                            <ul>
+                                <li>Every window and door sits exactly on the plane of its wall, and the export stops if any openings overlap.</li>
+                                <li>Windows and glass doors less than 1 ft apart on the same wall are merged into one.</li>
+                                <li>Corners that should touch now match exactly. SketchUp treats points within about 0.001 in. of each other as the same point, so a tiny rounding difference was enough to split a surface.</li>
+                                <li>Required objects, like <code>Site:Location</code>, <code>RunPeriod</code>, and <code>Timestep</code>, are added as placeholders so the exported file runs in EnergyPlus as is.</li>
+                            </ul>
+
+                            <h3>Convex zones</h3>
+                            <p>
+                                EnergyPlus needs convex zones for its full interior solar distribution options.
+                                The skill now cuts large non-convex rooms into simpler zones along sensible lines.
+                                The cuts get a placeholder construction that you can swap for <code>Construction:AirBoundary</code>.
+                            </p>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/zone-split.svg" alt="Two plans of the same floor. On the left, a sprawling common area that wraps around the classrooms is one zone. On the right, the same area is divided into four zones.">
+                                <figcaption class="figure-caption">The common area on the second floor of a college building, before and after splitting. Other zones are in gray.</figcaption>
+                            </figure>
+
+                            <p>
+                                Double-height spaces, like lobbies and tall retail, are handled in a similar way: the upper part is tied to the room below and left out of the floor area.
+                            </p>
+
+                            <h3>Lining up the sheets</h3>
+                            <p>
+                                Each floor is usually drawn at a different spot on its sheet, and long buildings get split across multiple sheets. Stack them by page position and the upper floors drift by several feet.
+                                The new <code>pdf-align</code> command reads the column grid on every sheet and puts them all in one coordinate system, skewed grids included:
+                            </p>
+<pre><code>uv run scripts/pdf2epjson.py pdf-align plans.pdf --pages 14,16,22-31 --origin "A,1"</code></pre>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/sheet-alignment.svg" alt="Diagram of two plan sheets with the same column grid at different positions. On the second sheet the bubble for grid line 2 is drawn aside. Matching the grid lines places both floors in one plan coordinate system with its origin at grid A-1.">
+                                <figcaption class="figure-caption">Matching grid lines puts every level in the same coordinates, even when a bubble is moved aside to make room.</figcaption>
+                            </figure>
+
+                            <p>
+                                On a seven-story apartment building, all 12 plan sheets landed within 0.1 ft of the manual calibration.
+                                The podium levels use a different grid from the apartments above, so four of those sheets needed a few known grid positions first. If the tool can't place a sheet, it says so instead of guessing.
+                            </p>
+
+                            <h3>Finding missed windows</h3>
+                            <p>
+                                Every architecture firm draws glazing a little differently. The new <code>pdf-windows</code> command learns how the drawing set shows glass. You point it at one window, and it finds the rest, and compares them with the model:
+                            </p>
+<pre><code>uv run scripts/pdf2epjson.py pdf-windows my-project --sample 28:2105,1645,2158,1659</code></pre>
+                            <p>
+                                It paid off right away, turning up six windows missing from an apartment model that had already passed every other automated check.
+                                Results depend on the drawings, though. It worked well on a set of college plans, but on another school building it flagged about 40 things that needed to be dismissed by eye.
+                            </p>
+
+                            <h2>Open it in jEuclid</h2>
+
+                            <p>
+                                No automated takeoff is perfect, so you'll want a way to look around the model and fix things by hand.
+                                That's where the <a href="https://github.com/ericmartinpe/jEuclid">jEuclid</a> (or <a href="https://bigladdersoftware.com/software/euclid">Euclid</a>) SketchUp extension comes in:  it's a free geometry editor for EnergyPlus, and <b>it opens any epJSON or IDF this skill creates</b>.
+                                Move a wall, resize a window, or add a daylighting sensor, then save it back in either format.
+                            </p>
+
+                            <figure class="figure mb-4">
+                                <img class="figure-img img-fluid" src="img/sketchup.PNG" alt="The residence hall model open in SketchUp: a four-story building with several wings, regular rows of windows, glazed ground-floor corners, and purple canopies.">
+                                <figcaption class="figure-caption">A four-story hotel, generated from PDF into epJSON, opened in SketchUp with jEuclid.</figcaption>
+                            </figure>
+
+                            <p>
+                                jEuclid works with SketchUp Make 2017, the last free desktop version. You can read more about it in <a href="../04/04jEuclid.html">my earlier post</a>.
+                            </p>
+
+                            <h2>Caveats</h2>
+                            <ul>
+                                <li>The agent still does most of the plan reading, so results depend on the model and the drawings. Check the geometry before you use it; that's why the confirmation step is there.</li>
+                                <li><code>pdf-align</code> and <code>pdf-windows</code> need vector PDFs. Scanned plans still work, but they're read visually and are less accurate.</li>
+                                <li>Window heights and sills come from schedules and elevations, not from the plan detection.</li>
+                                <li>Flat and cathedral roofs are written flat at ceiling height, and roof valleys aren't modeled (yet).</li>
+                                <li>I can only test on the drawings I can find. The next set of drawings might break something new.</li>
+                                <li>The tool is <b>geometry only</b>, for now. Soon: Full energy models, with loads and HVAC systems read from the electrical and mechanical PDFs.</li>
+                            </ul>
+
+                            <h2>Try it</h2>
+                            <p>
+                                You'll need <a href="https://docs.astral.sh/uv/">uv</a> and, to validate the output, EnergyPlus. In Claude Code, install the skill as a plugin:
+                            </p>
+<pre><code>/plugin marketplace add ericmartinpe/pdf-energyplus-skill
+/plugin install pdf-energyplus@pdf-energyplus-skill</code></pre>
+                            <p>
+                                For other agents that support skills, copy the <code>skills/pdf-energyplus</code> folder from the <a href="https://github.com/ericmartinpe/pdf-energyplus-skill">repo</a> into your agent's skills folder.
+                            </p>
+                            <p>
+                                Then give your agent a set of plans and ask for EnergyPlus geometry.
+                                When it's done, open the result in <a href="https://github.com/ericmartinpe/jEuclid">jEuclid</a> and take a look around.
+                            </p>
+                            <p>
+                                Both projects are free and open source. The skill is on <a href="https://github.com/ericmartinpe/pdf-energyplus-skill">GitHub</a>. If you try it on your own plans, let me know what breaks!
+                            </p>
+
+                            <!-- Footnotes -->
+                            <hr class="my-4">
+                            <div class="footnotes">
+                                <p id="fn1" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>1</sup>This is a different approach from the <a href="../03/03energyplus-mcp-epjson.html">EnergyPlus MCP server</a> I wrote about earlier. An MCP server gives an agent tools to call; a skill also gives it a procedure to follow, including when to stop and ask. <a href="#ref1">↩</a>
+                                </p>
+                            </div>
+                        </section>
+                    </article>
+                </div>
+            </div>
+        </div>
+        <!-- Footer-->
+        <footer class="py-5 bg-dark">
+            <div class="container"><p class="m-0 text-center text-white">&copy; 2026 <a href="../../index.html">ericmartinpe.com</a></p></div>
+            <div class="container"><p class="m-0 text-center text-white">source code: <a href="https://github.com/ericmartinpe/ericmartinpe.github.io">ericmartinpe.github.io</a></p></div>
+        </footer>
+        <!-- Bootstrap core JS-->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <!-- Core theme JS-->
+        <script src="js/scripts.js"></script>
+    </body>
+</html>
