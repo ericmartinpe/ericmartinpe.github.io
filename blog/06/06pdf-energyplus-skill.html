@@ -28,6 +28,9 @@
             .model-row {
                 margin-bottom: 1.5rem;
             }
+            .model-tower img {
+                max-height: 36rem;
+            }
             @media (min-width: 768px) {
                 /* Widths follow each image's aspect ratio (flex-grow), so heights match */
                 .model-row {
@@ -37,6 +40,9 @@
                 .model-row .figure {
                     flex: 1 1 0;
                     min-width: 0;
+                }
+                .model-row .model-tower img {
+                    max-height: none;
                 }
             }
         </style>
@@ -103,40 +109,51 @@
                             <div class="model-row">
                                 <figure class="figure" style="flex-grow: 1.825;">
                                     <img class="figure-img img-fluid" src="img/standard-design-large.png" alt="3D view of a large one-story school-age center model with hipped roofs, a raised central atrium with clerestory windows, and roof overhangs on every side.">
-                                    <figcaption class="figure-caption">The U.S. Army Corps of Engineers' standard design for a large school-age center, generated from its published PDF drawings: 26 zones and 72 windows and doors.</figcaption>
+                                    <figcaption class="figure-caption">The U.S. Army Corps of Engineers' standard design for a large school-age center, generated from its published PDF drawings: 26 zones and 72 windows and doors.<sup><a href="#fn1" id="ref1">[1]</a></sup></figcaption>
                                 </figure>
                                 <figure class="figure" style="flex-grow: 1.522;">
                                     <img class="figure-img img-fluid" src="img/permit-sonoma.png" alt="3D model of a one-story house with gable roofs, overhangs, and an attached garage.">
-                                    <figcaption class="figure-caption">Permit Sonoma's sample house, with its crawlspace and attic.</figcaption>
+                                    <figcaption class="figure-caption">Permit Sonoma's one-story sample house, generated from the county's published plans: 10 zones, including the crawlspace and attic, and 18 windows and doors.<sup><a href="#fn2" id="ref2">[2]</a></sup></figcaption>
+                                </figure>
+                            </div>
+
+                            <div class="model-row">
+                                <figure class="figure" style="flex-grow: 1.778;">
+                                    <img class="figure-img img-fluid" src="img/rinker-ne.png" alt="3D model of a three-story university building with large windows on every floor, a row of skylights along the roof, and an angled corner.">
+                                    <figcaption class="figure-caption">Rinker Hall at the University of Florida, generated from its construction drawings: 51 zones and a three-story atrium with 14 skylights.<sup><a href="#fn3" id="ref3">[3]</a></sup></figcaption>
+                                </figure>
+                                <figure class="figure model-tower" style="flex-grow: 0.575;">
+                                    <img class="figure-img img-fluid" src="img/Oakland_415_20th_model.png" alt="3D model of a high-rise office tower with bands of windows, set above a wider podium and topped by a see-through glass crown.">
+                                    <figcaption class="figure-caption">A 38-story office tower proposed for 415 20th Street in Oakland, generated from the city's published design review drawings: 179 zones and 648 windows.<sup><a href="#fn4" id="ref4">[4]</a></sup></figcaption>
                                 </figure>
                             </div>
 
                             <div class="model-row">
                                 <figure class="figure" style="flex-grow: 1.912;">
                                     <img class="figure-img img-fluid" src="img/bertie-county-nc.png" alt="3D model of a one-story building with parapets, a raised roof section, and entrance canopies.">
-                                    <figcaption class="figure-caption">Emergency services center.</figcaption>
+                                    <figcaption class="figure-caption">A one-story 911 center for Bertie County, North Carolina, generated from its bid drawings: 21 zones and 21 windows and doors.<sup><a href="#fn5" id="ref5">[5]</a></sup></figcaption>
                                 </figure>
                                 <figure class="figure" style="flex-grow: 2.332;">
                                     <img class="figure-img img-fluid" src="img/sargent-tx.png" alt="3D model of a long one-story building with gable roofs, a gabled entrance canopy, and awnings over the windows.">
-                                    <figcaption class="figure-caption">Community center and library, with gable roofs and window awnings.</figcaption>
+                                    <figcaption class="figure-caption">A community center and library for Sargent, Texas, with gable roofs and window awnings, generated from its bid drawings: 13 zones and 19 windows and doors.<sup><a href="#fn6" id="ref6">[6]</a></sup></figcaption>
                                 </figure>
                             </div>
 
                             <div class="model-row">
                                 <figure class="figure" style="flex-grow: 2.589;">
                                     <img class="figure-img img-fluid" src="img/west-lafayette-in-1.png" alt="3D model of a fire station with a low office and living wing on the left and four tall glazed bay doors on the right.">
-                                    <figcaption class="figure-caption">Fire station.</figcaption>
+                                    <figcaption class="figure-caption">Fire Station No. 3 in West Lafayette, Indiana, with its planned additions, generated from its bid drawings: 17 zones and 44 windows and doors.<sup><a href="#fn7" id="ref7">[7]</a></sup></figcaption>
                                 </figure>
                                 <figure class="figure" style="flex-grow: 2.837;">
                                     <img class="figure-img img-fluid" src="img/west-lafayette-in-2.png" alt="3D model of a long, multi-level public safety center with a glazed lobby in the middle and large vehicle doors.">
-                                    <figcaption class="figure-caption">Public safety center, modeled with 61 zones.</figcaption>
+                                    <figcaption class="figure-caption">The West Lafayette Public Safety Center in Indiana, generated from its architectural drawings: 61 zones and 132 windows and doors.<sup><a href="#fn8" id="ref8">[8]</a></sup></figcaption>
                                 </figure>
                             </div>
 
                             <h2>How it works</h2>
 
                             <p>
-                                A skill is a folder of instructions and scripts that an AI agent loads when a task calls for it<sup><a href="#fn1" id="ref1">[1]</a></sup>.
+                                A skill is a folder of instructions and scripts that an AI agent loads when a task calls for it<sup><a href="#fn9" id="ref9">[9]</a></sup>.
                                 Here, the agent reads the drawings and makes the judgment calls, and Python scripts do the measuring, geometry, and checking:
                             </p>
                             <ol>
@@ -222,8 +239,8 @@
                             </p>
 
                             <figure class="figure mb-4">
-                                <img class="figure-img img-fluid" src="img/sketchup.PNG" alt="The residence hall model open in SketchUp: a four-story building with several wings, regular rows of windows, glazed ground-floor corners, and purple canopies.">
-                                <figcaption class="figure-caption">A four-story hotel, generated from PDF into epJSON, opened in SketchUp with jEuclid.</figcaption>
+                                <img class="figure-img img-fluid" src="img/sketchup.PNG" alt="The Rinker Hall model open in SketchUp: a three-story building with large windows, a row of skylights along the roof, and purple shading surfaces, next to jEuclid's Object Info window and a list of EnergyPlus zones.">
+                                <figcaption class="figure-caption">Rinker Hall at the University of Florida, generated from PDF into epJSON, opened in SketchUp with jEuclid.<sup><a href="#fn3">[3]</a></sup></figcaption>
                             </figure>
 
                             <p>
@@ -261,7 +278,31 @@
                             <hr class="my-4">
                             <div class="footnotes">
                                 <p id="fn1" class="text-muted" style="font-size: 0.9em;">
-                                    <sup>1</sup>This is a different approach from the <a href="../03/03energyplus-mcp-epjson.html">EnergyPlus MCP server</a> I wrote about earlier. An MCP server gives an agent tools to call; a skill also gives it a procedure to follow, including when to stop and ask. <a href="#ref1">↩</a>
+                                    <sup>1</sup>U.S. Army Corps of Engineers, Engineering and Support Center, Huntsville. <i>School Age Center (SAC) Standard Design, Large, 6–10 Years Old</i>, Standard Drawings. September 2022. <a href="https://mrsi.erdc.dren.mil/content/cos/hnc/cdcsa/Library/Standard%20Designs/Standard%20Drawings_SAC%206-10_Large_SEP2022.pdf">PDF</a>. <a href="#ref1">↩</a>
+                                </p>
+                                <p id="fn2" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>2</sup>Permit Sonoma, County of Sonoma, CA. <i>Sample House Plans</i>, BPC-022. Revised December 27, 2018; reviewed January 2020. <a href="https://permit.sonomacounty.gov/Microsites/Permit%20Sonoma/Documents/Archive/Forms/_BPC%20Building%20Plan%20Check/BPC-022-Sample-House-Plans.pdf">PDF</a>. <a href="#ref2">↩</a>
+                                </p>
+                                <p id="fn3" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>3</sup>Croxton Collaborative/Gould Evans Associates. <i>M.E. Rinker, Sr. Hall, School of Building Construction, University of Florida, Gainesville</i>, 100% Construction Documents. Project No. BR-191. November 21, 2001. Accessed January 1, 2027. <a href="https://coremng.dcp.ufl.edu/rinkerhall/drawings.htm">Drawings</a>. <a href="#ref3">↩</a>
+                                </p>
+                                <p id="fn4" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>4</sup>City of Oakland, Design Review Committee. <i>415 20th Street</i> (PLN20042), staff memo and attachments A and B. March 24, 2021. Drawings on PDF pages 45–57. <a href="https://www.oaklandca.gov/files/assets/city/v/1/public-meetings/design-review-committee/2021/01-415-20th-st-pln20042-staff-memo-and-attachments-a-and-b-final.pdf">PDF</a>; <a href="https://www.oaklandca.gov/Public-Meetings/Design-Review-Committee/2021/03-24-21-DRC">meeting page</a>. <a href="#ref4">↩</a>
+                                </p>
+                                <p id="fn5" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>5</sup>SchraderGroup, with Timmons Group (civil) and RMF Engineering (MEP). <i>Bertie County 911 Center</i>, Windsor, NC, Re-Bid Set. SGA Project No. 24-011. May 27, 2026. <a href="https://www.danddcc.com/wp-content/uploads/2026/06/225256-Bertie-County-NC_Bid-Drawings.pdf">PDF</a>. <a href="#ref5">↩</a>
+                                </p>
+                                <p id="fn6" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>6</sup>Lynn Engineering, with Planning Place Consulting and Sutton Engineering, LLC. <i>Matagorda County Sargent Community Center</i>, Sargent, TX, Issue for Bid. Job No. 20.105018. August 1, 2025. <a href="https://newtools.cira.state.tx.us/upload/page/5719/Issued%20for%20Bid.pdf">PDF</a>. <a href="#ref6">↩</a>
+                                </p>
+                                <p id="fn7" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>7</sup>DLZ Indiana, LLC. <i>Fire Station No. 3 Additions &amp; Renovations</i>, West Lafayette, IN, Volume 1, Release for Bid. DLZ Project No. 2561-4068-50. August 28, 2026. <a href="https://www.westlafayette.in.gov/home/showpublisheddocument/4716/639288942437630000">City of West Lafayette document</a>; listed as "Planset - Fire Station 3 Part 1" on the <a href="https://www.westlafayette.in.gov/services/bid-opportunities">city bids page</a> (may no longer be posted). <a href="#ref7">↩</a>
+                                </p>
+                                <p id="fn8" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>8</sup>DLZ Indiana, LLC. <i>The West Lafayette Public Safety Center</i>, West Lafayette, IN, architectural sheets (partial set), Final Detailed Plans. DLZ Project No. 2361-4001-50. May 14, 2025, with later sheet revisions. <a href="https://www.westlafayette.in.gov/home/showpublisheddocument/4722/639288943190030000">City of West Lafayette document</a>; <a href="https://dlz.com/projects/west-lafayette-public-safety-center/">DLZ project page</a>. <a href="#ref8">↩</a>
+                                </p>
+                                <p id="fn9" class="text-muted" style="font-size: 0.9em;">
+                                    <sup>9</sup>This is a different approach from the <a href="../03/03energyplus-mcp-epjson.html">EnergyPlus MCP server</a> I wrote about earlier. An MCP server gives an agent tools to call; a skill also gives it a procedure to follow, including when to stop and ask. <a href="#ref9">↩</a>
                                 </p>
                             </div>
                         </section>
